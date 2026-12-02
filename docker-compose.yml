@@ -1,0 +1,39 @@
+services:
+  pocketbase:
+    image: alpine:latest
+    container_name: daarelmanshur-pb
+    restart: unless-stopped
+    command: /pb/pocketbase serve --http=0.0.0.0:8090 --dir=/pb/pb_data
+    ports:
+      - "8095:8090"
+    volumes:
+      - /home/boang/homelab/docker/compose/cloud/daarelmanshur/pocketbase:/pb/pocketbase:ro
+      - /home/boang/homelab/docker/appdata/daarelmanshur/pb_data:/pb/pb_data
+    networks:
+      homelab:
+        aliases:
+          - pocketbase
+          - daarelmanshur-pb
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: daarelmanshur-web
+    image: daarelmanshur-web:latest
+    restart: unless-stopped
+    ports:
+      - "3055:4321"
+    environment:
+      - NODE_ENV=production
+      - HOST=0.0.0.0
+      - PORT=4321
+      - POCKETBASE_URL=http://pocketbase:8090
+    depends_on:
+      - pocketbase
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    external: true

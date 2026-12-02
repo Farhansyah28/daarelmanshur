@@ -1,6 +1,6 @@
 import { renderers } from './renderers.mjs';
 import { c as createExports, s as serverEntrypointModule } from './chunks/_@astrojs-ssr-adapter_DwvT-8D7.mjs';
-import { manifest } from './manifest_CuCuIvbD.mjs';
+import { manifest } from './manifest_CsTFRdk8.mjs';
 
 const _page0 = () => import('./pages/_image.astro.mjs');
 const _page1 = () => import('./pages/admin/berita.astro.mjs');
@@ -58,8 +58,8 @@ const _manifest = Object.assign(manifest, {
 });
 const _args = {
     "mode": "standalone",
-    "client": "file:///C:/Users/IT-Support/Documents/Project/daarelmanshur.ponpes.id/frontend/dist/client/",
-    "server": "file:///C:/Users/IT-Support/Documents/Project/daarelmanshur.ponpes.id/frontend/dist/server/",
+    "client": new URL("../client/", import.meta.url).href,
+    "server": new URL("./", import.meta.url).href,
     "host": true,
     "port": 4321,
     "assets": "_astro"

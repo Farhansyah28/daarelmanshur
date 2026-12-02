@@ -1,0 +1,108 @@
+---
+import '../styles/desain.css';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import FloatingWhatsApp from '../components/FloatingWhatsApp.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: string;
+  settings?: any;
+}
+
+const { 
+  title = "Pondok Pesantren Modern Daar El-Manshur Depok",
+  description = "Website resmi Pondok Pesantren Modern Daar El-Manshur Depok. Mendidik santri generasi Rabbani dengan kurikulum TMI terpadu, Tahfidz Al-Qur'an, dan Bahasa Arab-Inggris.",
+  image = "/images/logo.png",
+  type = "website",
+  settings = {}
+} = Astro.props;
+
+const currentPath = Astro.url.pathname;
+const siteUrl = Astro.url.origin;
+const canonicalURL = new URL(currentPath, siteUrl).href;
+const ogImageURL = new URL(image, siteUrl).href;
+
+// JSON-LD Structured Data Schema for EducationalOrganization (School)
+const schoolSchema = {
+  "@context": "https://schema.org",
+  "@type": "EducationalOrganization",
+  "name": settings?.site_name || "Pondok Pesantren Modern Daar El-Manshur Depok",
+  "url": siteUrl,
+  "logo": new URL('/images/logo.png', siteUrl).href,
+  "description": description,
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": settings?.address || "Jl. Raya Sawangan No. 45",
+    "addressLocality": "Depok",
+    "addressRegion": "Jawa Barat",
+    "addressCountry": "ID"
+  },
+  "telephone": `+${settings?.phone_wa || '6281234567890'}`,
+  "sameAs": [
+    `https://instagram.com/${settings?.instagram_handle || 'daarelmanshur'}`
+  ]
+};
+---
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+  <!-- Primary Meta Tags -->
+  <title>{title}</title>
+  <meta name="title" content={title} />
+  <meta name="description" content={description} />
+  <meta name="keywords" content="Pesantren Depok, Daar El-Manshur, Ponpes Daar El-Manshur, TMI Gontor, Tahfidz Depok, Pesantren Modern Depok, PSB Pesantren Depok" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0E7A3C" />
+  <link rel="canonical" href={canonicalURL} />
+  <link rel="icon" type="image/png" href="/images/logo.png" />
+
+  <!-- Open Graph / Facebook / WhatsApp Share Preview -->
+  <meta property="og:type" content={type} />
+  <meta property="og:url" content={canonicalURL} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={ogImageURL} />
+  <meta property="og:site_name" content="Daar El-Manshur Depok" />
+  <meta property="og:locale" content="id_ID" />
+
+  <!-- Twitter Card -->
+  <meta property="twitter:card" content="summary_large_image" />
+  <meta property="twitter:url" content={canonicalURL} />
+  <meta property="twitter:title" content={title} />
+  <meta property="twitter:description" content={description} />
+  <meta property="twitter:image" content={ogImageURL} />
+  
+  <!-- JSON-LD Schema Markup (Google Knowledge Graph) -->
+  <script type="application/ld+json" set:html={JSON.stringify(schoolSchema)} />
+
+  <!-- Preconnect Google Fonts for High Performance Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..800&family=Inter:wght@300;400;500;600;700&family=Reem+Kufi:wght@400;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- Global Site Navbar -->
+  <Navbar activePath={currentPath} />
+
+  <!-- Main Content Wrapper -->
+  <main>
+    <slot />
+  </main>
+
+  <!-- Global Site Footer -->
+  <Footer settings={settings} />
+
+  <!-- Global Floating WhatsApp Widget -->
+  <FloatingWhatsApp 
+    phone={settings?.phone_wa || '6281234567890'} 
+    template={settings?.wa_template || 'Assalamu\'alaikum, saya ingin bertanya informasi pendaftaran santri baru (PSB).'} 
+  />
+</body>
+</html>

@@ -1,0 +1,148 @@
+---
+import Layout from '../layouts/Layout.astro';
+import GirihDivider from '../components/GirihDivider.astro';
+import { getGallery, getSiteSettings, getFileUrl } from '../lib/pocketbase';
+
+const settings = await getSiteSettings();
+const galleryItems = await getGallery();
+---
+
+<Layout title={`Galeri Foto | ${settings.site_name}`} settings={settings}>
+  <section class="page-header">
+    <div class="container">
+      <span class="header-tag">Dokumentasi Pesantren</span>
+      <h1 class="page-title">Galeri <em>Kegiatan</em> Santri</h1>
+      <p class="page-desc">Potret aktivitas harian, kegiatan ekstrakurikuler, pagelaran seni, dan momen berharga santri Daar El-Manshur Depok.</p>
+    </div>
+  </section>
+
+  <GirihDivider />
+
+  <section class="section-gallery">
+    <div class="container">
+      <div class="gallery-grid">
+        {galleryItems.map(item => {
+          const photoUrl = item.photos && item.photos.length > 0 
+            ? getFileUrl('gallery', item.id, item.photos[0])
+            : null;
+          return (
+            <div class="gallery-card">
+              <div class="gallery-img-wrap">
+                {photoUrl ? (
+                  <img src={photoUrl} alt={item.title} class="gallery-img" loading="lazy" />
+                ) : (
+                  <div class="gallery-placeholder font-display">
+                    <span>Daar El-Manshur</span>
+                  </div>
+                )}
+              </div>
+              <div class="gallery-info">
+                <h3 class="gallery-title">{item.title}</h3>
+                {item.caption && <p class="gallery-caption">{item.caption}</p>}
+                {item.event_date && (
+                  <span class="gallery-date">
+                    {new Date(item.event_date).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}
+                  </span>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-header {
+    padding: 3rem 0 1rem;
+    text-align: center;
+  }
+  .header-tag {
+    font-size: 0.85rem;
+    color: var(--brass);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+  }
+  .page-title {
+    font-size: var(--text-display);
+    color: var(--parchment-text);
+    margin-top: 0.3rem;
+    margin-bottom: 1rem;
+  }
+  .page-desc {
+    max-width: 680px;
+    margin: 0 auto;
+    color: rgba(242, 239, 230, 0.85);
+    font-size: 1.1rem;
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+    gap: 1.8rem;
+    margin-bottom: 4rem;
+  }
+  @media (min-width: 640px) {
+    .gallery-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 900px) {
+    .gallery-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .gallery-card {
+    background-color: var(--parchment);
+    color: var(--ink-day);
+    border-radius: var(--radius-soft);
+    border: 1px solid rgba(47, 109, 91, 0.3);
+    overflow: hidden;
+  }
+  .gallery-img-wrap {
+    width: 100%;
+    height: 220px;
+    overflow: hidden;
+    background-color: #d8cfbc;
+  }
+  .gallery-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+  .gallery-card:hover .gallery-img {
+    transform: scale(1.04);
+  }
+  .gallery-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--patina);
+    font-size: 1.4rem;
+  }
+  .gallery-info {
+    padding: 1.2rem;
+  }
+  .gallery-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    color: var(--ink-day);
+    margin-bottom: 0.4rem;
+  }
+  .gallery-caption {
+    font-size: 0.9rem;
+    color: #33443C;
+    margin-bottom: 0.5rem;
+  }
+  .gallery-date {
+    font-size: 0.78rem;
+    color: var(--patina);
+    font-weight: 600;
+  }
+</style>

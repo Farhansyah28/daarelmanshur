@@ -1,0 +1,84 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import GirihDivider from '../../components/GirihDivider.astro';
+import { getAllPosts, getSiteSettings } from '../../lib/pocketbase';
+
+const settings = await getSiteSettings();
+const posts = await getAllPosts();
+---
+
+<Layout title={`Berita & Kegiatan | ${settings.site_name}`} settings={settings}>
+  <section class="page-header">
+    <div class="container">
+      <span class="header-tag">Publikasi Resmi</span>
+      <h1 class="page-title">Berita & <em>Kegiatan</em> Santri</h1>
+      <p class="page-desc">Informasi terbaru seputar prestasi, pengumuman, dan agenda kegiatan di Pondok Pesantren Modern Daar El-Manshur Depok.</p>
+    </div>
+  </section>
+
+  <GirihDivider />
+
+  <section class="page-content">
+    <div class="container">
+      {posts.length === 0 ? (
+        <p class="empty-msg">Belum ada berita yang diterbitkan.</p>
+      ) : (
+        <div class="news-list-grid">
+          {posts.map(post => (
+            <NewsCard post={post} />
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-header {
+    padding: 3rem 0 1rem;
+    text-align: center;
+  }
+
+  .header-tag {
+    font-size: 0.85rem;
+    color: var(--brass);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+  }
+
+  .page-title {
+    font-size: var(--text-display);
+    color: var(--parchment-text);
+    margin-top: 0.3rem;
+    margin-bottom: 1rem;
+  }
+
+  .page-desc {
+    max-width: 680px;
+    margin: 0 auto;
+    color: rgba(242, 239, 230, 0.85);
+    font-size: 1.1rem;
+    line-height: 1.6;
+  }
+
+  .news-list-grid {
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+    gap: 2rem;
+    margin-bottom: 4rem;
+  }
+
+  @media (min-width: 768px) {
+    .news-list-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .empty-msg {
+    text-align: center;
+    color: rgba(242, 239, 230, 0.6);
+    padding: 4rem 0;
+  }
+</style>

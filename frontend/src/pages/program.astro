@@ -1,0 +1,241 @@
+---
+import Layout from '../layouts/Layout.astro';
+import GirihDivider from '../components/GirihDivider.astro';
+import JendelaJaliPanel from '../components/JendelaJaliPanel.astro';
+import { getPrograms, getSiteSettings } from '../lib/pocketbase';
+
+const settings = await getSiteSettings();
+const programs = await getPrograms();
+---
+
+<Layout title={`Program Pendidikan | ${settings.site_name}`} settings={settings}>
+  <section class="page-header">
+    <div class="container">
+      <span class="header-tag">Kurikulum & Pembinaan</span>
+      <h1 class="page-title">Program <em>Pendidikan</em> Unggulan</h1>
+      <p class="page-desc">Model kurikulum terpadu yang memadukan kedalaman ilmu syar'i, hafalan Al-Qur'an, dan kecakapan berbahasa internasional.</p>
+    </div>
+  </section>
+
+  <GirihDivider />
+
+  <section class="section-programs-list">
+    <div class="container">
+      <div class="program-cards-stack">
+        {programs.map((prog, idx) => {
+          const isEven = idx % 2 === 0;
+          return (
+            <div class={`asymmetric-grid ${isEven ? '' : 'asymmetric-grid-reverse'} program-block`}>
+              <!-- Column 1: Jendela Jali Glass Panel (2nd Signature titik dari 3 titik) -->
+              <JendelaJaliPanel class="program-glass-card">
+                <span class="prog-badge font-arabic">{prog.badge || 'برنامج'}</span>
+                <h2 class="prog-card-title">{prog.title}</h2>
+                <p class="prog-card-short">{prog.short_description}</p>
+                <a href={`/psb`} class="btn-cta">Daftar Program Ini</a>
+              </JendelaJaliPanel>
+
+              <!-- Column 2: Detail Solid Light Card -->
+              <div class="program-detail-card font-body">
+                <h3 class="detail-heading">Rincian & Target Pembelajaran</h3>
+                <div class="detail-content" set:html={prog.full_description} />
+                <div class="target-highlights">
+                  <div class="highlight-item">
+                    <span class="h-icon">✓</span>
+                    <span>Bimbingan Ustadz & Pengasuh 24 Jam</span>
+                  </div>
+                  <div class="highlight-item">
+                    <span class="h-icon">✓</span>
+                    <span>Evaluasi Berkala & Sertifikasi/Sanad</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <GirihDivider />
+
+  <section class="section-ppdb-cta text-center">
+    <div class="container">
+      <div class="cta-card-box">
+        <h2 class="cta-title">Tertarik dengan Kurikulum Kami?</h2>
+        <p class="cta-desc">Konsultasikan kebutuhan pendidikan putra/putri Anda dengan panitia pendaftaran santri baru.</p>
+        <a href="/psb" class="btn-cta">Lihat Informasi Alur PSB</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-header {
+    padding: 3rem 0 1rem;
+    text-align: center;
+    background-color: var(--bg-utama);
+  }
+
+  .header-tag {
+    font-size: 0.85rem;
+    color: var(--hijau-tua);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    background: rgba(14, 122, 60, 0.08);
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-soft);
+  }
+
+  .page-title {
+    font-size: var(--text-display);
+    color: var(--tinta);
+    margin-top: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .page-desc {
+    max-width: 680px;
+    margin: 0 auto;
+    color: var(--tinta);
+    font-size: 1.1rem;
+    line-height: 1.6;
+  }
+
+  .section-programs-list {
+    background-color: var(--bg-alternatif);
+    padding: 3.5rem 0;
+  }
+
+  .program-cards-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 3.5rem;
+  }
+
+  .program-glass-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .prog-badge {
+    color: var(--hijau-tua);
+    font-size: 1.3rem;
+    margin-bottom: 0.6rem;
+    display: inline-block;
+    font-weight: 600;
+  }
+
+  .prog-card-title {
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    color: var(--tinta);
+    margin-bottom: 1rem;
+    line-height: 1.3;
+  }
+
+  .prog-card-short {
+    color: var(--tinta);
+    font-size: 1.02rem;
+    line-height: 1.6;
+    margin-bottom: 1.8rem;
+  }
+
+  .program-detail-card {
+    background-color: #FFFFFF;
+    color: var(--tinta);
+    padding: 2.5rem;
+    border-radius: var(--radius-soft);
+    border: 1px solid var(--border-halus);
+    box-shadow: 0 4px 15px rgba(18, 37, 26, 0.04);
+  }
+
+  .detail-heading {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    color: var(--hijau-tua);
+    margin-bottom: 1rem;
+  }
+
+  .detail-content {
+    font-size: 1rem;
+    line-height: 1.65;
+    margin-bottom: 1.5rem;
+    color: var(--tinta);
+  }
+
+  .detail-content :global(p) {
+    margin-bottom: 1rem;
+  }
+
+  .detail-content :global(ul), .detail-content :global(ol) {
+    padding-left: 1.2rem;
+    margin-bottom: 1rem;
+  }
+
+  .detail-content :global(li) {
+    margin-bottom: 0.4rem;
+  }
+
+  .target-highlights {
+    border-top: 1px solid var(--border-halus);
+    padding-top: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .highlight-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 500;
+    font-size: 0.95rem;
+    color: var(--tinta);
+  }
+
+  .h-icon {
+    color: var(--hijau-tua);
+    font-weight: 700;
+  }
+
+  .text-center {
+    text-align: center;
+  }
+
+  .section-ppdb-cta {
+    background-color: var(--bg-utama);
+    padding: 3.5rem 0;
+  }
+
+  .cta-card-box {
+    background: var(--bg-alternatif);
+    border: 2px solid var(--hijau-tua);
+    border-radius: var(--radius-soft);
+    padding: 3rem 2rem;
+    max-width: 760px;
+    margin: 0 auto;
+    box-shadow: 0 8px 25px rgba(14, 122, 60, 0.06);
+  }
+
+  .cta-title {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    color: var(--tinta);
+    margin-bottom: 0.6rem;
+  }
+
+  .cta-desc {
+    color: var(--tinta);
+    font-size: 1.05rem;
+    margin-bottom: 1.8rem;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 600px) {
+    .program-detail-card {
+      padding: 1.5rem;
+    }
+  }
+</style>

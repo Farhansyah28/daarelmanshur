@@ -1,0 +1,1 @@
+const t=document.getElementById("mobileMenuBtn"),n=document.getElementById("siteNav");if(t&&n){const s=e=>{n.classList.toggle("open",e),t.setAttribute("aria-expanded",String(e))};t.addEventListener("click",()=>s(!n.classList.contains("open"))),document.addEventListener("keydown",e=>{e.key==="Escape"&&n.classList.contains("open")&&(s(!1),t.focus())})}

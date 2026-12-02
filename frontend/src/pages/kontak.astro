@@ -1,0 +1,184 @@
+---
+import Layout from '../layouts/Layout.astro';
+import GirihDivider from '../components/GirihDivider.astro';
+import { getSiteSettings } from '../lib/pocketbase';
+
+const settings = await getSiteSettings();
+---
+
+<Layout title={`Kontak & Lokasi | ${settings.site_name}`} settings={settings}>
+  <section class="page-header">
+    <div class="container">
+      <span class="header-tag">Sekretariat Pesantren</span>
+      <h1 class="page-title">Hubungi <em>Panitia</em> & Pengurus</h1>
+      <p class="page-desc">Silakan berkunjung atau hubungi layanan sekretariat & panitia PSB Pondok Pesantren Modern Daar El-Manshur Depok.</p>
+    </div>
+  </section>
+
+  <GirihDivider />
+
+  <section class="section-contact">
+    <div class="container">
+      <div class="asymmetric-grid">
+        <!-- 5 Cols: Information Panel -->
+        <div class="contact-info-panel font-body">
+          <h2 class="panel-heading font-display">Informasi Kontak</h2>
+
+          <div class="info-item">
+            <span class="item-icon">📍</span>
+            <div>
+              <h3 class="item-label">Alamat Pesantren</h3>
+              <p class="item-val">{settings.address}</p>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <span class="item-icon">💬</span>
+            <div>
+              <h3 class="item-label">Layanan WhatsApp PSB</h3>
+              <p class="item-val">+{settings.phone_wa}</p>
+              <a href={`https://wa.me/${settings.phone_wa}?text=${settings.wa_template}`} target="_blank" rel="noopener noreferrer" class="btn-cta btn-sm mt-1">
+                Chat WA Panitia PSB
+              </a>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <span class="item-icon">📸</span>
+            <div>
+              <h3 class="item-label">Instagram Resmi</h3>
+              <p class="item-val">@{settings.instagram_handle}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7 Cols: Google Maps Iframe Frame -->
+        <div class="contact-map-frame">
+          <h3 class="map-title font-display">Lokasi Peta Pesantren</h3>
+          <div class="map-container">
+            <iframe 
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3965.123456789!2d106.78!3d-6.39!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNsKwMjMnMjQuMCJTIDEwNsKwNDYnNDggMCJF!5e0!3m2!1sid!2sid!4v1234567890" 
+              width="100%" 
+              height="380" 
+              style="border:0;" 
+              allowfullscreen="" 
+              loading="lazy" 
+              referrerpolicy="no-referrer-when-downgrade"
+              title="Google Maps Lokasi Pesantren Daar El-Manshur Depok"
+            ></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-header {
+    padding: 3rem 0 1rem;
+    text-align: center;
+    background-color: var(--bg-utama);
+  }
+
+  .header-tag {
+    font-size: 0.85rem;
+    color: var(--hijau-tua);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    background: rgba(14, 122, 60, 0.08);
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-soft);
+  }
+
+  .page-title {
+    font-size: var(--text-display);
+    color: var(--tinta);
+    margin-top: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .page-desc {
+    max-width: 680px;
+    margin: 0 auto;
+    color: var(--tinta);
+    font-size: 1.1rem;
+    line-height: 1.6;
+  }
+
+  .section-contact {
+    background-color: var(--bg-alternatif);
+    padding: 3.5rem 0;
+  }
+
+  .contact-info-panel {
+    background: #FFFFFF;
+    border: 1px solid var(--border-halus);
+    border-radius: var(--radius-soft);
+    padding: 2.5rem;
+    box-shadow: 0 4px 15px rgba(18, 37, 26, 0.04);
+  }
+
+  .panel-heading {
+    font-size: 1.6rem;
+    color: var(--hijau-tua);
+    margin-bottom: 1.8rem;
+    border-bottom: 1px solid var(--border-halus);
+    padding-bottom: 0.8rem;
+  }
+
+  .info-item {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+  }
+
+  .item-icon {
+    font-size: 1.5rem;
+  }
+
+  .item-label {
+    font-size: 0.85rem;
+    color: var(--hijau-tua);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+  }
+
+  .item-val {
+    font-size: 1.05rem;
+    color: var(--tinta);
+    margin-top: 0.2rem;
+    line-height: 1.5;
+  }
+
+  .mt-1 {
+    margin-top: 0.6rem;
+  }
+
+  .btn-sm {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.82rem;
+  }
+
+  .contact-map-frame {
+    background: #FFFFFF;
+    border: 1px solid var(--border-halus);
+    border-radius: var(--radius-soft);
+    padding: 2rem;
+    box-shadow: 0 4px 15px rgba(18, 37, 26, 0.04);
+  }
+
+  .map-title {
+    font-size: 1.4rem;
+    color: var(--tinta);
+    margin-bottom: 1.2rem;
+  }
+
+  .map-container {
+    border-radius: var(--radius-soft);
+    overflow: hidden;
+    border: 1px solid var(--border-halus);
+  }
+</style>

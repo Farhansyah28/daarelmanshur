@@ -1,0 +1,337 @@
+:root {
+  /* Color Tokens - Light Mode Logo Darunnajah-style */
+  --bg-utama: #FFFFFF;
+  --bg-alternatif: #F7FAF8;
+  --hijau-utama: #1AA352;
+  --hijau-tua: #0E7A3C;
+  --kuning-utama: #FFD400;
+  --kuning-hover: #E6BE00;
+  --kuning-tua: #D6A900;
+  --tinta: #12251A;
+  --tinta-muted: #5A6B63;
+  --putih: #FFFFFF;
+  --border-halus: #E2ECE6;
+
+  /* Aliases Kompatibilitas Komponen */
+  --ink-night: #12251A;
+  --patina: #1AA352;
+  --jade-active: #0E7A3C;
+  --brass: #D6A900;
+  --parchment: #FFFFFF;
+  --ink-day: #12251A;
+  --parchment-text: #12251A;
+
+  /* Glass panel di background terang */
+  --glass-bg: rgba(26, 163, 82, 0.08);
+  --glass-border: rgba(214, 169, 0, 0.45);
+  --glass-blur: 16px;
+
+  /* Tipografi */
+  --font-display: "Fraunces", "Georgia", serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-arabic: "Reem Kufi", serif;
+
+  --text-display: clamp(2.5rem, 5vw + 1rem, 4.5rem);
+  --text-heading: clamp(1.5rem, 2vw + 1rem, 2rem);
+  --text-body: 1.0625rem;
+  --text-caption: 0.8125rem;
+
+  /* Spacing & radius */
+  --space-section: clamp(3rem, 8vw, 7rem);
+  --radius-soft: 6px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background-color: var(--bg-utama);
+  color: var(--tinta);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-utama);
+  color: var(--tinta);
+  overflow-x: hidden;
+}
+
+/* Global Text & Media Overflow Safeguard */
+p, h1, h2, h3, h4, h5, h6, span, a, div {
+  overflow-wrap: break-word;
+}
+
+img, iframe, video, svg {
+  max-width: 100%;
+}
+
+/* Keyboard focus state (Non-negotiable §6) */
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid var(--hijau-tua);
+  outline-offset: 3px;
+}
+
+/* Links & Interactive Elements */
+a {
+  color: var(--hijau-tua);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--hijau-utama);
+}
+
+/* Headings */
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--tinta);
+}
+
+h1 em, h2 em, h3 em, .font-display em {
+  font-style: italic;
+  color: var(--hijau-tua);
+}
+
+.font-arabic {
+  font-family: var(--font-arabic);
+}
+
+/* Button CTA Persis §4 desain.md */
+.btn-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--kuning-utama);
+  color: var(--tinta);
+  font-family: var(--font-body);
+  font-weight: 700;
+  padding: 0.85rem 1.6rem;
+  border-radius: var(--radius-soft);
+  border: 1px solid var(--kuning-utama);
+  cursor: pointer;
+  position: relative;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+  font-size: 0.95rem;
+  box-shadow: 0 4px 14px rgba(214, 169, 0, 0.25);
+}
+
+.btn-cta::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 0%;
+  height: 2px;
+  background-color: var(--tinta);
+  transition: width 0.3s ease, left 0.3s ease;
+}
+
+.btn-cta:hover {
+  background-color: var(--kuning-hover);
+  color: var(--tinta);
+}
+
+.btn-cta:hover::after {
+  width: 70%;
+  left: 15%;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: transparent;
+  color: var(--hijau-tua);
+  font-family: var(--font-body);
+  font-weight: 600;
+  padding: 0.85rem 1.6rem;
+  border-radius: var(--radius-soft);
+  border: 1px solid var(--hijau-tua);
+  cursor: pointer;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+  font-size: 0.95rem;
+}
+
+.btn-secondary:hover {
+  background-color: rgba(14, 122, 60, 0.08);
+  color: var(--hijau-tua);
+  border-color: var(--hijau-utama);
+}
+
+/* Panel Jendela Jali (Light Mode Glass + Lattice Mask) Persis §4 desain.md */
+.jendela-jali {
+  position: relative;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  padding: 2.5rem;
+  border-radius: var(--radius-soft);
+  box-shadow: 0 8px 30px rgba(18, 37, 26, 0.06);
+}
+
+.jendela-jali-masked {
+  mask-image: url('/patterns/girih-8pt.svg');
+  -webkit-mask-image: url('/patterns/girih-8pt.svg');
+  mask-size: cover;
+  -webkit-mask-size: cover;
+  mask-repeat: repeat;
+  -webkit-mask-repeat: repeat;
+}
+
+/* Motion persis §5 */
+.hero-jali-animation {
+  animation: heroLatticeUnveil 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes heroLatticeUnveil {
+  from {
+    clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%);
+    opacity: 0.2;
+  }
+  to {
+    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero-jali-animation {
+    animation: none;
+    clip-path: none;
+    opacity: 1;
+  }
+  .news-card,
+  .floating-wa,
+  .btn-cta,
+  .btn-cta::after,
+  .btn-secondary {
+    transition: none;
+  }
+  .news-card:hover,
+  .floating-wa:hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .jendela-jali-masked {
+    mask-size: 200px 200px;
+    -webkit-mask-size: 200px 200px;
+  }
+  .jendela-jali {
+    padding: 1.5rem;
+  }
+}
+
+/* Kartu Berita (Ala darunnajah.com - Flat, Solid White, Border Halus) */
+.news-card {
+  background-color: var(--bg-utama);
+  color: var(--tinta);
+  border: 1px solid var(--border-halus);
+  border-radius: var(--radius-soft);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 4px 15px rgba(18, 37, 26, 0.04);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.news-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--hijau-utama);
+  box-shadow: 0 8px 25px rgba(26, 163, 82, 0.12);
+}
+
+.news-card .card-title {
+  color: var(--tinta);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.news-card .card-category {
+  font-size: var(--text-caption);
+  color: var(--hijau-tua);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+}
+
+.news-card .card-date {
+  font-size: 0.8rem;
+  color: var(--tinta-muted);
+}
+
+.news-card .card-excerpt {
+  color: var(--tinta);
+  font-size: 0.95rem;
+  margin-bottom: 1rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.news-card .card-link {
+  color: var(--hijau-tua);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+/* Divider Girih Pattern */
+.girih-divider {
+  height: 24px;
+  width: 100%;
+  background-image: url("data:image/svg+xml,%3Csvg width='40' height='24' viewBox='0 0 40 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 4L24 12L20 20L16 12L20 4Z' stroke='%23D6A900' stroke-opacity='0.45' stroke-width='1.5'/%3E%3Cline x1='0' y1='12' x2='16' y2='12' stroke='%23D6A900' stroke-opacity='0.35' stroke-dasharray='2 2'/%3E%3Cline x1='24' y1='12' x2='40' y2='12' stroke='%23D6A900' stroke-opacity='0.35' stroke-dasharray='2 2'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: center;
+  margin: var(--space-section) 0;
+  border: none;
+}
+
+/* Container & Layout */
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+/* Layout Asimetris (5/7) */
+.asymmetric-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+
+@media (min-width: 840px) {
+  .asymmetric-grid {
+    grid-template-columns: 5fr 7fr;
+    align-items: start;
+  }
+  .asymmetric-grid-reverse {
+    grid-template-columns: 7fr 5fr;
+  }
+}

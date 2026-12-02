@@ -1,0 +1,248 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getSiteSettings } from '../../lib/pocketbase';
+
+const settings = await getSiteSettings();
+---
+
+<AdminLayout title="Pengaturan Web & Kontak">
+  <div class="admin-page-header">
+    <div>
+      <h2 class="page-subtitle">Identitas & Kontak Pesantren</h2>
+      <p class="page-desc">Sesuaikan nama lembaga, nomor WhatsApp Panitia PSB, hero banner, & media sosial.</p>
+    </div>
+  </div>
+
+  <div class="settings-card">
+    <form id="settingsForm" class="settings-form" onsubmit="return false;">
+      <div class="form-section">
+        <h3 class="section-title">1. Identitas Utama Lembaga</h3>
+        <div class="form-group">
+          <label for="site_name">Nama Resmi Pesantren *</label>
+          <input type="text" id="site_name" name="site_name" value={settings.site_name} required />
+        </div>
+
+        <div class="form-group">
+          <label for="address">Alamat Lengkap *</label>
+          <textarea id="address" name="address" rows="3" required>{settings.address}</textarea>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3 class="section-title">2. Integrasi WhatsApp PSB</h3>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="phone_wa">Nomor WhatsApp PSB (Format 62...) *</label>
+            <input type="text" id="phone_wa" name="phone_wa" value={settings.phone_wa} required placeholder="6281234567890" />
+          </div>
+
+          <div class="form-group">
+            <label for="instagram_handle">Username Instagram</label>
+            <input type="text" id="instagram_handle" name="instagram_handle" value={settings.instagram_handle} placeholder="daarelmanshur" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="wa_template">Pesan Default Chat WhatsApp</label>
+          <textarea id="wa_template" name="wa_template" rows="2">{settings.wa_template}</textarea>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3 class="section-title">3. Teks Hero Banner Beranda</h3>
+        <div class="form-group">
+          <label for="hero_headline">Headline Utama Banner *</label>
+          <input type="text" id="hero_headline" name="hero_headline" value={settings.hero_headline} required />
+        </div>
+
+        <div class="form-group">
+          <label for="hero_subheadline">Sub-headline / Deskripsi Banner *</label>
+          <textarea id="hero_subheadline" name="hero_subheadline" rows="2" required>{settings.hero_subheadline}</textarea>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3 class="section-title">4. Angka Statistik Pesantren</h3>
+        <div class="form-grid-4">
+          <div class="form-group">
+            <label for="stat_santri">Total Santri</label>
+            <input type="text" id="stat_santri" name="stat_santri" value={settings.stat_santri} />
+          </div>
+          <div class="form-group">
+            <label for="stat_tahun">Lama Berdiri</label>
+            <input type="text" id="stat_tahun" name="stat_tahun" value={settings.stat_tahun} />
+          </div>
+          <div class="form-group">
+            <label for="stat_alumni">Total Alumni</label>
+            <input type="text" id="stat_alumni" name="stat_alumni" value={settings.stat_alumni} />
+          </div>
+          <div class="form-group">
+            <label for="stat_pengajar">Total Pengajar</label>
+            <input type="text" id="stat_pengajar" name="stat_pengajar" value={settings.stat_pengajar} />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button 
+          type="button" 
+          id="saveSettingsBtn" 
+          class="btn-cta"
+          onclick="if(window.doSaveSettings) window.doSaveSettings(); else alert('Sedang memuat skrip, silakan coba klik lagi dalam 1 detik...');"
+        >
+          Simpan Perubahan Pengaturan
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    import { pb } from '../../lib/pocketbase';
+
+    (window as any).doSaveSettings = async function() {
+      const form = document.getElementById('settingsForm') as HTMLFormElement;
+      const saveBtn = document.getElementById('saveSettingsBtn') as HTMLButtonElement;
+
+      if (!form) {
+        alert('Elemen form tidak ditemukan!');
+        return;
+      }
+
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Menyimpan Perubahan...';
+      }
+
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData.entries());
+
+      try {
+        let records: any[] = [];
+        try {
+          records = await pb.collection('site_settings').getFullList();
+        } catch (e) {
+          console.warn('Fetch site_settings error:', e);
+        }
+
+        if (records && records.length > 0) {
+          await pb.collection('site_settings').update(records[0].id, data);
+        } else {
+          await pb.collection('site_settings').create(data);
+        }
+
+        if ((window as any).showToast) {
+          (window as any).showToast('Pengaturan web berhasil diperbarui!', 'success');
+        }
+        alert('✓ Pengaturan web berhasil diperbarui!');
+        window.location.reload();
+      } catch (err: any) {
+        console.error('Settings save error:', err);
+        const errorMsg = err?.data?.message || err?.message || JSON.stringify(err);
+        if ((window as any).showToast) {
+          (window as any).showToast('Gagal: ' + errorMsg, 'error');
+        }
+        alert('Gagal memperbarui pengaturan: ' + errorMsg);
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Simpan Perubahan Pengaturan';
+        }
+      }
+    };
+  </script>
+</AdminLayout>
+
+<style>
+  .admin-page-header {
+    margin-bottom: 2rem;
+  }
+
+  .page-subtitle {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    color: var(--tinta);
+  }
+
+  .page-desc {
+    font-size: 0.9rem;
+    color: var(--tinta);
+  }
+
+  .settings-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-halus);
+    border-radius: var(--radius-soft);
+    padding: 2.5rem;
+    box-shadow: 0 4px 20px rgba(18, 37, 26, 0.04);
+  }
+
+  .settings-form {
+    display: flex;
+    flex-direction: column;
+    gap: 2.2rem;
+  }
+
+  .form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    border-bottom: 1px solid var(--border-halus);
+    padding-bottom: 1.8rem;
+  }
+
+  .form-section:last-of-type {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    color: var(--hijau-tua);
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .form-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .form-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
+
+  @media (max-width: 768px) {
+    .form-grid-2, .form-grid-4 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .form-group label {
+    font-size: 0.85rem;
+    color: var(--hijau-tua);
+    font-weight: 600;
+  }
+
+  .form-group input, .form-group textarea {
+    background: var(--bg-alternatif);
+    border: 1px solid var(--border-halus);
+    color: var(--tinta);
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-soft);
+    font-size: 0.95rem;
+  }
+
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1rem;
+  }
+</style>

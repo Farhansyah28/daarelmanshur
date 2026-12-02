@@ -1,0 +1,623 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { getAllPosts, getFileUrl } from '../../../lib/pocketbase';
+
+const posts = await getAllPosts();
+---
+
+<AdminLayout title="Kelola Berita & Kegiatan">
+  <div class="admin-page-header">
+    <div>
+      <h2 class="page-subtitle">Daftar Berita & Pengumuman</h2>
+      <p class="page-desc">Kelola publikasi berita, pengumuman, & kegiatan santri secara real-time.</p>
+    </div>
+    
+    <div class="header-actions">
+      <!-- Live Search Bar -->
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Cari berita..." />
+      </div>
+
+      <button 
+        id="openAddModalBtn" 
+        class="btn-cta"
+        onclick="const m = document.getElementById('postModal'); if(m) m.style.display='flex';"
+      >
+        + Tambah Berita Baru
+      </button>
+    </div>
+  </div>
+
+  <div class="admin-table-card">
+    <table class="admin-table" id="postsTable">
+      <thead>
+        <tr>
+          <th>Sampul</th>
+          <th>Judul Berita</th>
+          <th>Kategori</th>
+          <th>Tanggal</th>
+          <th>Status (Klik Ubah)</th>
+          <th class="text-right">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {posts.map(post => {
+          const coverUrl = post.cover ? getFileUrl('posts', post.id, post.cover) : null;
+          return (
+            <tr class="post-row" data-search={`${post.title} ${post.category}`.toLowerCase()}>
+              <td class="td-thumb">
+                {coverUrl ? (
+                  <img src={coverUrl} alt={post.title} class="table-img" />
+                ) : (
+                  <div class="table-img-placeholder">DM</div>
+                )}
+              </td>
+              <td>
+                <span class="td-title">{post.title}</span>
+                <span class="td-slug">/{post.slug}</span>
+              </td>
+              <td><span class="badge-cat">{post.category || 'Berita'}</span></td>
+              <td class="text-muted">{post.publish_date ? new Date(post.publish_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}</td>
+              <td>
+                <button 
+                  class={`badge-status-toggle ${post.status === 'published' ? 'published' : 'draft'}`}
+                  data-id={post.id}
+                  data-status={post.status || 'published'}
+                  title="Klik untuk mengubah status terbit/draft"
+                >
+                  <span class="dot"></span>
+                  <span>{post.status === 'published' ? 'Published' : 'Draft'}</span>
+                </button>
+              </td>
+              <td class="td-actions text-right">
+                <button class="btn-secondary btn-sm edit-btn" data-json={JSON.stringify(post)}>Edit</button>
+                <button class="btn-danger btn-sm delete-btn" data-id={post.id}>Hapus</button>
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Modal Form Tambah/Edit Berita -->
+  <div id="postModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle" class="modal-heading">Tambah Berita Baru</h3>
+        <button id="closeModalBtn" class="modal-close" onclick="const m = document.getElementById('postModal'); if(m) m.style.display='none';">&times;</button>
+      </div>
+
+      <form id="postForm" class="modal-form">
+        <input type="hidden" id="postId" name="id" />
+
+        <div class="form-group">
+          <label for="title">Judul Berita *</label>
+          <input type="text" id="title" name="title" required placeholder="Contoh: Pendaftaran Santri Baru Resmi Dibuka" />
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="category">Kategori *</label>
+            <select id="category" name="category" required>
+              <option value="Kegiatan Santri">Kegiatan Santri</option>
+              <option value="Prestasi">Prestasi</option>
+              <option value="Pengumuman">Pengumuman</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="status">Status Publikasi *</label>
+            <select id="status" name="status" required>
+              <option value="published">Published (Terbit)</option>
+              <option value="draft">Draft (Simpan Dulu)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="cover">Foto Sampul (Otomatis Kompres & Scale WebP)</label>
+          <input type="file" id="cover" name="cover" accept="image/*" />
+          <div id="imagePreviewBox" class="img-preview-box" style="display: none;">
+            <img id="imagePreview" src="" alt="Preview Sampul" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="content">Isi Berita (Teks Lengkap)</label>
+          <textarea id="content" name="content" rows="6" placeholder="Tuliskan isi berita lengkap di sini..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelModalBtn" class="btn-secondary" onclick="const m = document.getElementById('postModal'); if(m) m.style.display='none';">Batal</button>
+          <button type="submit" id="savePostBtn" class="btn-cta">Simpan Berita</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    import { pb } from '../../../lib/pocketbase';
+    import { compressImage } from '../../../lib/imageCompressor';
+
+    function initPostAdmin() {
+      const modal = document.getElementById('postModal');
+      const openAddBtn = document.getElementById('openAddModalBtn');
+      const closeBtn = document.getElementById('closeModalBtn');
+      const cancelBtn = document.getElementById('cancelModalBtn');
+      const form = document.getElementById('postForm') as HTMLFormElement;
+      const modalTitle = document.getElementById('modalTitle');
+      const postIdInput = document.getElementById('postId') as HTMLInputElement;
+      const coverInput = document.getElementById('cover') as HTMLInputElement;
+      const previewBox = document.getElementById('imagePreviewBox');
+      const previewImg = document.getElementById('imagePreview') as HTMLImageElement;
+      const searchInput = document.getElementById('searchInput') as HTMLInputElement;
+      const saveBtn = document.getElementById('savePostBtn') as HTMLButtonElement;
+
+      function openModal(isEdit = false, data: any = null) {
+        if (!modal) return;
+        modal.style.display = 'flex';
+        if (isEdit && data) {
+          if (modalTitle) modalTitle.textContent = 'Edit Berita';
+          if (postIdInput) postIdInput.value = data.id;
+          (document.getElementById('title') as HTMLInputElement).value = data.title || '';
+          (document.getElementById('category') as HTMLSelectElement).value = data.category || 'Kegiatan Santri';
+          (document.getElementById('status') as HTMLSelectElement).value = data.status || 'published';
+          (document.getElementById('content') as HTMLTextAreaElement).value = data.content || '';
+          if (previewBox) previewBox.style.display = 'none';
+        } else {
+          if (modalTitle) modalTitle.textContent = 'Tambah Berita Baru';
+          if (form) form.reset();
+          if (postIdInput) postIdInput.value = '';
+          if (previewBox) previewBox.style.display = 'none';
+        }
+      }
+
+      function closeModal() {
+        if (modal) modal.style.display = 'none';
+      }
+
+      if (openAddBtn) {
+        openAddBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          openModal(false);
+        });
+      }
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeModal();
+        });
+      }
+
+      // Live Search Filter
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          const query = (e.target as HTMLInputElement).value.toLowerCase();
+          document.querySelectorAll('.post-row').forEach(row => {
+            const searchAttr = row.getAttribute('data-search') || '';
+            if (searchAttr.includes(query)) {
+              (row as HTMLElement).style.display = '';
+            } else {
+              (row as HTMLElement).style.display = 'none';
+            }
+          });
+        });
+      }
+
+      // Dynamic Image Preview
+      if (coverInput && previewBox && previewImg) {
+        coverInput.addEventListener('change', () => {
+          const file = coverInput.files?.[0];
+          if (file) {
+            previewImg.src = URL.createObjectURL(file);
+            previewBox.style.display = 'block';
+          } else {
+            previewBox.style.display = 'none';
+          }
+        });
+      }
+
+      // Form submit logic with Auto-Compress
+      if (form) {
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Mengompres Foto & Menyimpan...';
+          }
+
+          const id = postIdInput.value;
+          const formData = new FormData(form);
+          
+          const title = formData.get('title') as string;
+          const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+          formData.append('slug', slug);
+          formData.append('publish_date', new Date().toISOString());
+
+          // Auto-Compress Cover Image to max 1200px WebP
+          const coverFile = coverInput.files?.[0];
+          if (coverFile && coverFile.size > 0) {
+            const compressed = await compressImage(coverFile, 1200, 1200, 0.82);
+            formData.set('cover', compressed);
+          } else if (!id) {
+            formData.delete('cover');
+          }
+
+          try {
+            if (id) {
+              await pb.collection('posts').update(id, formData);
+            } else {
+              await pb.collection('posts').create(formData);
+            }
+            (window as any).showToast('Berita berhasil disimpan!', 'success');
+            setTimeout(() => window.location.reload(), 800);
+          } catch (err: any) {
+            (window as any).showToast('Gagal menyimpan berita: ' + (err?.message || err), 'error');
+          } finally {
+            if (saveBtn) {
+              saveBtn.disabled = false;
+              saveBtn.textContent = 'Simpan Berita';
+            }
+          }
+        });
+      }
+
+      // Toggle Status Live
+      document.querySelectorAll('.badge-status-toggle').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-id');
+          const currentStatus = btn.getAttribute('data-status');
+          const nextStatus = currentStatus === 'published' ? 'draft' : 'published';
+
+          if (id) {
+            try {
+              await pb.collection('posts').update(id, { status: nextStatus });
+              (window as any).showToast(`Status diubah ke ${nextStatus}!`, 'success');
+              setTimeout(() => window.location.reload(), 800);
+            } catch (err: any) {
+              (window as any).showToast('Gagal mengubah status: ' + err.message, 'error');
+            }
+          }
+        });
+      });
+
+      // Edit button handlers
+      document.querySelectorAll('.edit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const json = btn.getAttribute('data-json');
+          if (json) openModal(true, JSON.parse(json));
+        });
+      });
+
+      // Delete button handlers
+      document.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-id');
+          if (id && confirm('Apakah Anda yakin ingin menghapus berita ini?')) {
+            try {
+              await pb.collection('posts').delete(id);
+              (window as any).showToast('Berita berhasil dihapus!', 'success');
+              setTimeout(() => window.location.reload(), 800);
+            } catch (err: any) {
+              (window as any).showToast('Gagal menghapus berita: ' + err.message, 'error');
+            }
+          }
+        });
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initPostAdmin);
+    } else {
+      initPostAdmin();
+    }
+  </script>
+</AdminLayout>
+
+<style>
+  .admin-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.8rem;
+    flex-wrap: wrap;
+  }
+
+  .page-subtitle {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    color: var(--tinta);
+  }
+
+  .page-desc {
+    font-size: 0.9rem;
+    color: var(--tinta);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #FFFFFF;
+    border: 1px solid var(--border-halus);
+    padding: 0.55rem 0.9rem;
+    border-radius: var(--radius-soft);
+    color: var(--tinta);
+    box-shadow: 0 2px 8px rgba(18, 37, 26, 0.04);
+  }
+
+  .search-box input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--tinta);
+    font-size: 0.9rem;
+    width: 180px;
+  }
+
+  .admin-table-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-halus);
+    border-radius: var(--radius-soft);
+    overflow-x: auto;
+    box-shadow: 0 4px 20px rgba(18, 37, 26, 0.04);
+  }
+
+  .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.9rem;
+  }
+
+  .admin-table th {
+    background: rgba(14, 122, 60, 0.08);
+    color: var(--hijau-tua);
+    font-weight: 700;
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-halus);
+  }
+
+  .admin-table td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--border-halus);
+    vertical-align: middle;
+    color: var(--tinta);
+  }
+
+  .td-thumb {
+    width: 60px;
+  }
+
+  .table-img {
+    width: 50px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: var(--radius-soft);
+  }
+
+  .table-img-placeholder {
+    width: 50px;
+    height: 40px;
+    background-color: var(--hijau-tua);
+    color: var(--putih);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-soft);
+    font-weight: 700;
+  }
+
+  .td-title {
+    display: block;
+    font-weight: 600;
+    color: var(--tinta);
+  }
+
+  .td-slug {
+    font-size: 0.78rem;
+    color: #5A6B63;
+  }
+
+  .badge-cat {
+    background: rgba(14, 122, 60, 0.1);
+    color: var(--hijau-tua);
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--radius-soft);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .text-muted {
+    color: #5A6B63;
+    font-size: 0.85rem;
+  }
+
+  /* Live Toggle Badge */
+  .badge-status-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: var(--radius-soft);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+  }
+
+  .badge-status-toggle .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+  }
+
+  .badge-status-toggle.published {
+    background: rgba(26, 163, 82, 0.12);
+    color: var(--hijau-tua);
+    border-color: rgba(26, 163, 82, 0.3);
+  }
+  .badge-status-toggle.published .dot { background: var(--hijau-utama); }
+
+  .badge-status-toggle.draft {
+    background: rgba(231, 76, 60, 0.1);
+    color: #E74C3C;
+    border-color: rgba(231, 76, 60, 0.3);
+  }
+  .badge-status-toggle.draft .dot { background: #E74C3C; }
+
+  .badge-status-toggle:hover {
+    transform: scale(1.04);
+  }
+
+  .td-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+  }
+
+  .text-right {
+    text-align: right;
+  }
+
+  .btn-sm {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  .btn-danger {
+    background: rgba(231, 76, 60, 0.1);
+    color: #E74C3C;
+    border: 1px solid #E74C3C;
+    border-radius: var(--radius-soft);
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .btn-danger:hover {
+    background: #E74C3C;
+    color: #FFFFFF;
+  }
+
+  .img-preview-box {
+    margin-top: 0.5rem;
+    max-width: 140px;
+    max-height: 90px;
+    border-radius: var(--radius-soft);
+    overflow: hidden;
+    border: 1px solid var(--hijau-tua);
+  }
+
+  .img-preview-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(18, 37, 26, 0.5);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+
+  .modal-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-halus);
+    border-radius: var(--radius-soft);
+    width: 100%;
+    max-width: 620px;
+    padding: 2rem;
+    box-shadow: 0 10px 40px rgba(18, 37, 26, 0.15);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border-halus);
+    padding-bottom: 0.8rem;
+  }
+
+  .modal-heading {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    color: var(--tinta);
+  }
+
+  .modal-close {
+    background: transparent;
+    border: none;
+    color: var(--tinta);
+    font-size: 1.8rem;
+    cursor: pointer;
+  }
+
+  .modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .form-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .form-group label {
+    font-size: 0.85rem;
+    color: var(--hijau-tua);
+    font-weight: 600;
+  }
+
+  .form-group input, .form-group select, .form-group textarea {
+    background: var(--bg-alternatif);
+    border: 1px solid var(--border-halus);
+    color: var(--tinta);
+    padding: 0.7rem 0.9rem;
+    border-radius: var(--radius-soft);
+    font-size: 0.92rem;
+  }
+
+  .form-group select option {
+    background-color: #FFFFFF;
+  }
+
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--border-halus);
+    padding-top: 1rem;
+  }
+</style>

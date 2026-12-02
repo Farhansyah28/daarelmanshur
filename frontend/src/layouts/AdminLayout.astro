@@ -1,0 +1,489 @@
+---
+import '../styles/desain.css';
+
+interface Props {
+  title?: string;
+}
+
+const { title = "Admin Dashboard | Daar El-Manshur" } = Astro.props;
+const currentPath = Astro.url.pathname;
+
+const adminNav = [
+  { href: '/admin', label: 'Overview', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
+  { href: '/admin/berita', label: 'Berita & Kegiatan', icon: 'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z' },
+  { href: '/admin/program', label: 'Program Pendidikan', icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253' },
+  { href: '/admin/galeri', label: 'Galeri Foto', icon: 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z' },
+  { href: '/admin/unduhan', label: 'Brosur & PDF', icon: 'M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10' },
+  { href: '/admin/pengurus', label: 'Struktur Pengurus', icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z' },
+  { href: '/admin/testimoni', label: 'Testimoni Wali & Alumni', icon: 'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z' },
+  { href: '/admin/ganti-password', label: 'Ganti Password', icon: 'M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z' },
+  { href: '/admin/pengaturan', label: 'Pengaturan Web', icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z' },
+];
+---
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title}</title>
+  <link rel="icon" type="image/png" href="/images/logo.png" />
+
+  <!-- Immediate Inline Auth Protection Guard -->
+  <script is:inline>
+    (function() {
+      try {
+        const raw = localStorage.getItem('pocketbase_auth');
+        const parsed = raw ? JSON.parse(raw) : null;
+        if ((!parsed || !parsed.token) && !window.location.pathname.includes('/admin/login')) {
+          window.location.href = '/admin/login';
+        }
+      } catch (e) {
+        if (!window.location.pathname.includes('/admin/login')) {
+          window.location.href = '/admin/login';
+        }
+      }
+    })();
+  </script>
+</head>
+<body class="admin-body">
+  <div class="admin-wrapper">
+    <!-- Sidebar Admin Solid Institution Green -->
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="sidebar-header">
+        <img src="/images/logo.png" alt="Daar El-Manshur Logo" class="brand-logo-img" />
+        <div>
+          <h2 class="brand-title">Daar El-Manshur</h2>
+          <span class="brand-badge">Panel Pengelola</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <ul>
+          {adminNav.map(item => {
+            const isActive = currentPath === item.href || (item.href !== '/admin' && currentPath.startsWith(item.href));
+            return (
+              <li>
+                <a href={item.href} class={`sidebar-link ${isActive ? 'active' : ''}`}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d={item.icon} />
+                  </svg>
+                  <span>{item.label}</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="/" target="_blank" class="btn-view-site">
+          <span>Lihat Website Publik</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/>
+          </svg>
+        </a>
+        <button 
+          id="logoutBtn" 
+          class="btn-logout"
+          onclick="localStorage.removeItem('pocketbase_auth'); localStorage.clear(); sessionStorage.clear(); document.cookie='pb_auth=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT'; window.location.href='/admin/login';"
+        >
+          Keluar (Logout)
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Admin Content -->
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div class="topbar-left">
+          <button id="sidebarToggle" class="sidebar-toggle" aria-label="Toggle Sidebar">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <h1 class="topbar-title">{title}</h1>
+        </div>
+
+        <div class="topbar-right">
+          <div class="system-status">
+            <span class="pulse-dot"></span>
+            <span>API Connected</span>
+          </div>
+          <div class="topbar-user">
+            <span class="user-role font-arabic">إدارة</span>
+            <span class="user-label" id="userDisplay">Pengelola Pesantren</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="admin-content">
+        <slot />
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notification System -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    import { pb } from '../lib/pocketbase';
+
+    function initAdminLayout() {
+      // Secondary Auth Check with PocketBase Store
+      if (!pb.authStore.isValid && !window.location.pathname.includes('/admin/login')) {
+        window.location.href = '/admin/login';
+      }
+
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          pb.authStore.clear();
+          localStorage.removeItem('pocketbase_auth');
+          localStorage.clear();
+          sessionStorage.clear();
+          document.cookie = 'pb_auth=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+          window.location.href = '/admin/login';
+        });
+      }
+
+      const userDisplay = document.getElementById('userDisplay');
+      if (userDisplay && pb.authStore.model) {
+        userDisplay.textContent = pb.authStore.model.email || pb.authStore.model.username || 'Admin';
+      }
+
+      // Sidebar Toggle Mobile
+      const sidebarToggle = document.getElementById('sidebarToggle');
+      const adminSidebar = document.getElementById('adminSidebar');
+      if (sidebarToggle && adminSidebar) {
+        sidebarToggle.addEventListener('click', () => {
+          adminSidebar.classList.toggle('open');
+        });
+      }
+
+      // Global Toast Helper
+      (window as any).showToast = (message: string, type: 'success' | 'error' = 'success') => {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        toast.innerHTML = `
+          <span>${type === 'success' ? '✓' : '✕'}</span>
+          <span>${message}</span>
+        `;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.classList.add('show');
+        }, 10);
+        setTimeout(() => {
+          toast.classList.remove('show');
+          setTimeout(() => toast.remove(), 300);
+        }, 3500);
+      };
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initAdminLayout);
+    } else {
+      initAdminLayout();
+    }
+  </script>
+</body>
+</html>
+
+<style>
+  .admin-body {
+    background-color: var(--bg-alternatif);
+    color: var(--tinta);
+    min-height: 100vh;
+    font-family: var(--font-body);
+  }
+
+  .admin-wrapper {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  .admin-sidebar {
+    width: 270px;
+    background-color: var(--hijau-tua);
+    color: var(--putih);
+    border-right: 1px solid rgba(255, 255, 255, 0.15);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar-header {
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  .brand-logo-img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    background: #FFFFFF;
+    padding: 2px;
+    border-radius: var(--radius-soft);
+  }
+
+  .brand-title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--putih);
+    line-height: 1.1;
+  }
+
+  .brand-badge {
+    font-size: 0.72rem;
+    color: var(--kuning-utama);
+    letter-spacing: 0.05em;
+    font-weight: 600;
+  }
+
+  .sidebar-nav {
+    padding: 1.5rem 1rem;
+    flex-grow: 1;
+    overflow-y: auto;
+  }
+
+  .sidebar-nav ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-soft);
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.92rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+  }
+
+  .sidebar-link:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--kuning-utama);
+  }
+
+  .sidebar-link.active {
+    background-color: var(--kuning-utama);
+    color: var(--tinta);
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .sidebar-footer {
+    padding: 1.2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .btn-view-site {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.15);
+    color: var(--putih);
+    padding: 0.6rem;
+    border-radius: var(--radius-soft);
+    font-size: 0.85rem;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    transition: background 0.2s ease;
+  }
+
+  .btn-view-site:hover {
+    background: rgba(255, 212, 0, 0.2);
+    color: var(--kuning-utama);
+  }
+
+  .btn-logout {
+    background: transparent;
+    color: #FFB8B8;
+    border: 1px solid rgba(255, 184, 184, 0.4);
+    padding: 0.6rem;
+    border-radius: var(--radius-soft);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+
+  .btn-logout:hover {
+    background: rgba(231, 76, 60, 0.25);
+    color: #FFFFFF;
+  }
+
+  .admin-main {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .admin-topbar {
+    background-color: #FFFFFF;
+    border-bottom: 1px solid var(--border-halus);
+    padding: 1.1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    box-shadow: 0 2px 10px rgba(18, 37, 26, 0.03);
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .sidebar-toggle {
+    display: none;
+    background: transparent;
+    border: 1px solid var(--hijau-utama);
+    color: var(--tinta);
+    border-radius: var(--radius-soft);
+    padding: 0.4rem;
+    cursor: pointer;
+  }
+
+  .topbar-title {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    color: var(--tinta);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+  }
+
+  .system-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--hijau-tua);
+    background: rgba(14, 122, 60, 0.08);
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-soft);
+    border: 1px solid rgba(14, 122, 60, 0.2);
+    font-weight: 600;
+  }
+
+  .pulse-dot {
+    width: 8px;
+    height: 8px;
+    background-color: var(--hijau-utama);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--hijau-utama);
+  }
+
+  .topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: var(--bg-alternatif);
+    padding: 0.4rem 0.9rem;
+    border-radius: var(--radius-soft);
+    border: 1px solid var(--border-halus);
+  }
+
+  .user-role {
+    color: var(--hijau-tua);
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .user-label {
+    font-size: 0.85rem;
+    color: var(--tinta);
+    font-weight: 500;
+  }
+
+  .admin-content {
+    padding: 2rem;
+    flex-grow: 1;
+  }
+
+  /* Toast Container */
+  .toast-container {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .toast {
+    background: #FFFFFF;
+    border: 1px solid var(--hijau-tua);
+    color: var(--tinta);
+    padding: 0.85rem 1.4rem;
+    border-radius: var(--radius-soft);
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: 0.92rem;
+    font-weight: 500;
+    box-shadow: 0 8px 30px rgba(18, 37, 26, 0.12);
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .toast-success {
+    border-color: var(--hijau-utama);
+    background: #F0FAF4;
+  }
+
+  .toast-error {
+    border-color: #E74C3C;
+    background: #FDEDEC;
+  }
+
+  @media (max-width: 900px) {
+    .sidebar-toggle {
+      display: flex;
+    }
+    .admin-sidebar {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 999;
+      transform: translateX(-100%);
+    }
+    .admin-sidebar.open {
+      transform: translateX(0);
+    }
+    .system-status {
+      display: none;
+    }
+  }
+</style>

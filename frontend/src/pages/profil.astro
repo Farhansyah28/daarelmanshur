@@ -1,0 +1,307 @@
+---
+import Layout from '../layouts/Layout.astro';
+import GirihDivider from '../components/GirihDivider.astro';
+import JendelaJaliPanel from '../components/JendelaJaliPanel.astro';
+import { getManagement, getSiteSettings, getFileUrl } from '../lib/pocketbase';
+
+const settings = await getSiteSettings();
+const management = await getManagement();
+---
+
+<Layout title={`Profil & Pengurus | ${settings.site_name}`} settings={settings}>
+  <section class="page-header">
+    <div class="container">
+      <span class="header-tag">Mengenal Pesantren</span>
+      <h1 class="page-title">Profil & <em>Pengurus</em> Pesantren</h1>
+      <p class="page-desc">Sejarah pendirian, visi & misi, serta struktur kepemimpinan Pondok Pesantren Modern Daar El-Manshur Depok.</p>
+    </div>
+  </section>
+
+  <GirihDivider />
+
+  <!-- Section Sejarah & Visi Misi (Asymmetrical Grid 5/7) -->
+  <section class="section-profile">
+    <div class="container">
+      <div class="asymmetric-grid">
+        <!-- 5 Cols: Signature Jendela Jali Glass Panel -->
+        <JendelaJaliPanel class="history-panel">
+          <span class="panel-tag font-arabic">تاريخ</span>
+          <h2 class="panel-title">Sejarah Singkat</h2>
+          <p class="panel-text">
+            Pondok Pesantren Modern Daar El-Manshur didirikan di Depok dengan niat suci mencetak generasi mukmin yang tangguh, berilmu luas, dan berakhlakul karimah.
+          </p>
+          <p class="panel-text">
+            Mengadopsi pola pendidikan TMI (Kulliyatul Mu'allimin Al-Islamiyah) yang teruji, pesantren tumbuh menjadi lembaga pendidikan Islam yang dipercaya wali santri dari berbagai daerah.
+          </p>
+        </JendelaJaliPanel>
+
+        <!-- 7 Cols: Visi & Misi Box -->
+        <div class="visi-misi-box">
+          <div class="vm-card">
+            <h3 class="vm-title">Visi Pesantren</h3>
+            <p class="vm-text">
+              "Menjadi lembaga pendidikan Islam unggulan yang melahirkan insan kamil berjiwa santri, berwawasan global, serta bertafaqquh fiddin."
+            </p>
+          </div>
+
+          <div class="vm-card">
+            <h3 class="vm-title">Misi Pesantren</h3>
+            <ul class="vm-list">
+              <li>Menyelenggarakan sistem pendidikan TMI terpadu 24 jam dengan disiplin tinggi.</li>
+              <li>Membimbing santri dalam menghafal, memahami, dan mengamalkan Al-Qur'an (Tahfidz).</li>
+              <li>Menciptakan lingkungan aktif berbahasa Arab dan Inggris secara mandiri.</li>
+              <li>Membentuk karakter kepemimpinan, kemandirian, dan etika keislaman (Adab).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <GirihDivider />
+
+  <!-- Section Struktur Pengurus -->
+  <section class="section-management">
+    <div class="container">
+      <div class="section-header text-center">
+        <span class="section-tag">Kepemimpinan</span>
+        <h2 class="section-title">Struktur Pengurus <em>Asatidz & Asatidzah</em></h2>
+      </div>
+
+      <div class="management-grid">
+        {management.map(person => {
+          const photoUrl = person.photo ? getFileUrl('management', person.id, person.photo) : null;
+          return (
+            <div class="person-card">
+              <div class="person-photo-wrap">
+                {photoUrl ? (
+                  <img src={photoUrl} alt={person.name} class="person-photo" />
+                ) : (
+                  <div class="person-photo-placeholder">
+                    <span>{person.name.charAt(0)}</span>
+                  </div>
+                )}
+              </div>
+              <div class="person-info">
+                <h3 class="person-name">{person.name}</h3>
+                <span class="person-pos">{person.position}</span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-header {
+    padding: 3rem 0 1rem;
+    text-align: center;
+    background-color: var(--bg-utama);
+  }
+
+  .header-tag {
+    font-size: 0.85rem;
+    color: var(--hijau-tua);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    background: rgba(14, 122, 60, 0.08);
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-soft);
+  }
+
+  .page-title {
+    font-size: var(--text-display);
+    color: var(--tinta);
+    margin-top: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .page-desc {
+    max-width: 680px;
+    margin: 0 auto;
+    color: var(--tinta);
+    font-size: 1.1rem;
+    line-height: 1.6;
+  }
+
+  .section-profile {
+    background-color: var(--bg-alternatif);
+    padding: 3.5rem 0;
+  }
+  
+  .history-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .panel-tag {
+    color: var(--hijau-tua);
+    font-size: 1.4rem;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+
+  .panel-title {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    color: var(--tinta);
+    margin-bottom: 1rem;
+  }
+
+  .panel-text {
+    color: var(--tinta);
+    line-height: 1.65;
+    margin-bottom: 1rem;
+    font-size: 1.02rem;
+  }
+
+  .visi-misi-box {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .vm-card {
+    background-color: #FFFFFF;
+    color: var(--tinta);
+    padding: 2rem;
+    border-radius: var(--radius-soft);
+    border: 1px solid var(--border-halus);
+    box-shadow: 0 4px 15px rgba(18, 37, 26, 0.04);
+  }
+
+  .vm-title {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    color: var(--hijau-tua);
+    margin-bottom: 0.8rem;
+  }
+
+  .vm-text {
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--tinta);
+    line-height: 1.6;
+  }
+
+  .vm-list {
+    padding-left: 1.2rem;
+    line-height: 1.65;
+    color: var(--tinta);
+  }
+
+  .vm-list li {
+    margin-bottom: 0.5rem;
+  }
+
+  .section-management {
+    background-color: var(--bg-utama);
+    padding: 3.5rem 0;
+  }
+
+  .text-center {
+    text-align: center;
+  }
+
+  .section-header {
+    margin-bottom: 3rem;
+  }
+
+  .section-tag {
+    font-size: 0.8rem;
+    color: var(--hijau-tua);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    background: rgba(14, 122, 60, 0.08);
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-soft);
+  }
+
+  .section-title {
+    font-size: var(--text-heading);
+    color: var(--tinta);
+    margin-top: 0.5rem;
+  }
+
+  .management-grid {
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+    gap: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  @media (min-width: 640px) {
+    .management-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 900px) {
+    .management-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .person-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-halus);
+    border-radius: var(--radius-soft);
+    padding: 1.5rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: 0 4px 15px rgba(18, 37, 26, 0.04);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  .person-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--hijau-utama);
+  }
+
+  .person-photo-wrap {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    overflow: hidden;
+    margin-bottom: 1rem;
+    border: 2px solid var(--hijau-tua);
+    background-color: var(--bg-alternatif);
+  }
+
+  .person-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .person-photo-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    color: var(--hijau-tua);
+  }
+
+  .person-name {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--tinta);
+    margin-bottom: 0.3rem;
+  }
+
+  .person-pos {
+    font-size: 0.85rem;
+    color: var(--hijau-tua);
+    font-weight: 600;
+  }
+</style>

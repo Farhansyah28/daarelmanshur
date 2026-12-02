@@ -1,0 +1,450 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getTestimonials, getFileUrl } from '../../lib/pocketbase';
+
+const testimonials = await getTestimonials();
+---
+
+<AdminLayout title="Kelola Testimoni Wali & Alumni">
+  <div class="admin-page-header">
+    <div>
+      <h2 class="page-subtitle">Kesan, Pesan & Pengalaman</h2>
+      <p class="page-desc">Kelola testimoni dari wali santri dan alumni untuk ditampilkan pada halaman utama website.</p>
+    </div>
+    <div class="header-actions">
+      <button id="openAddTestiBtn" class="btn-cta" onclick="const m = document.getElementById('testiModal'); if(m) m.style.display='flex';">
+        + Tambah Testimoni Baru
+      </button>
+    </div>
+  </div>
+
+  <div class="admin-table-card">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Foto / Avatar</th>
+          <th>Nama Lengkap</th>
+          <th>Status / Peran</th>
+          <th>Kutipan Testimoni</th>
+          <th class="text-right">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {testimonials.map((item) => {
+          const avatarUrl = item.avatar ? getFileUrl('testimonials', item.id, item.avatar) : null;
+          return (
+            <tr>
+              <td class="td-photo">
+                {avatarUrl ? (
+                  <img src={avatarUrl} alt={item.name} class="table-avatar" />
+                ) : (
+                  <div class="avatar-placeholder font-display">{item.name.charAt(0)}</div>
+                )}
+              </td>
+              <td><strong class="person-name">{item.name}</strong></td>
+              <td><span class="badge-role">{item.role}</span></td>
+              <td class="td-quote"><p class="quote-text">"{item.quote}"</p></td>
+              <td class="td-actions text-right">
+                <button class="btn-secondary btn-sm edit-btn" data-json={JSON.stringify(item)}>Edit</button>
+                <button class="btn-danger btn-sm delete-btn" data-id={item.id}>Hapus</button>
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+
+  <div id="testiModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle" class="modal-heading">Tambah Testimoni Baru</h3>
+        <button id="closeModalBtn" class="modal-close" onclick="const m = document.getElementById('testiModal'); if(m) m.style.display='none';">&times;</button>
+      </div>
+
+      <form id="testiForm" class="modal-form">
+        <input type="hidden" id="testiId" name="id" />
+
+        <div class="form-group">
+          <label for="name">Nama Lengkap & Gelar *</label>
+          <input type="text" id="name" name="name" required placeholder="Contoh: H. Budi Santoso, S.E." />
+        </div>
+
+        <div class="form-group">
+          <label for="role">Status / Peran *</label>
+          <input type="text" id="role" name="role" required placeholder="Contoh: Wali Santri Kelas 5 TMI / Alumni TMI 2018" />
+        </div>
+
+        <div class="form-group">
+          <label for="quote">Isi Kesan & Pesan / Testimoni *</label>
+          <textarea id="quote" name="quote" rows="4" required placeholder="Tuliskan pengalaman & testimoni di sini..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="avatar">Foto Avatar / Profil (Kompres WebP)</label>
+          <input type="file" id="avatar" name="avatar" accept="image/*" />
+          <div id="avatarPreviewBox" class="img-preview-box" style="display: none;">
+            <img id="avatarPreviewImg" src="" alt="Preview Avatar" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelModalBtn" class="btn-secondary" onclick="const m = document.getElementById('testiModal'); if(m) m.style.display='none';">Batal</button>
+          <button type="submit" id="saveTestiBtn" class="btn-cta">Simpan Testimoni</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</AdminLayout>
+
+<style>
+  .admin-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .page-subtitle {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    color: var(--tinta);
+  }
+  .page-desc {
+    font-size: 0.9rem;
+    color: var(--tinta);
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .admin-table-card {
+    background: var(--bg-utama);
+    border: 1px solid var(--border-halus);
+    border-radius: var(--radius-soft);
+    overflow-x: auto;
+    box-shadow: 0 4px 20px rgba(18, 37, 26, 0.04);
+  }
+  .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.9rem;
+  }
+  .admin-table th {
+    background: rgba(14, 122, 60, 0.08);
+    color: var(--hijau-tua);
+    font-weight: 700;
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-halus);
+  }
+  .admin-table td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--border-halus);
+    vertical-align: middle;
+    color: var(--tinta);
+  }
+  .td-photo {
+    width: 50px;
+  }
+  .table-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid var(--hijau-tua);
+  }
+  .avatar-placeholder {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: var(--hijau-tua);
+    color: var(--putih);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+  .person-name {
+    color: var(--tinta);
+    font-size: 0.98rem;
+  }
+  .badge-role {
+    background: rgba(14, 122, 60, 0.08);
+    color: var(--hijau-tua);
+    padding: 0.3rem 0.7rem;
+    border-radius: var(--radius-soft);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .td-quote {
+    max-width: 340px;
+  }
+  .quote-text {
+    font-size: 0.88rem;
+    color: var(--tinta-muted);
+    font-style: italic;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .td-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+  }
+  .text-right {
+    text-align: right;
+  }
+  .btn-sm {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.8rem;
+  }
+  .btn-danger {
+    background: rgba(231, 76, 60, 0.1);
+    color: #e74c3c;
+    border: 1px solid #E74C3C;
+    border-radius: var(--radius-soft);
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .btn-danger:hover {
+    background: #e74c3c;
+    color: var(--putih);
+  }
+  .img-preview-box {
+    margin-top: 0.5rem;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1.5px solid var(--hijau-tua);
+  }
+  .img-preview-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(18, 37, 26, 0.5);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+  .modal-card {
+    background: var(--bg-utama);
+    border: 1px solid var(--border-halus);
+    border-radius: var(--radius-soft);
+    width: 100%;
+    max-width: 580px;
+    padding: 2rem;
+    box-shadow: 0 10px 40px rgba(18, 37, 26, 0.15);
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border-halus);
+    padding-bottom: 0.8rem;
+  }
+  .modal-heading {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    color: var(--tinta);
+  }
+  .modal-close {
+    background: transparent;
+    border: none;
+    color: var(--tinta-muted);
+    font-size: 1.8rem;
+    cursor: pointer;
+  }
+  .modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .form-group label {
+    font-size: 0.85rem;
+    color: var(--hijau-tua);
+    font-weight: 600;
+  }
+  .form-group input,
+  .form-group textarea {
+    background: var(--bg-utama);
+    border: 1px solid var(--border-halus);
+    color: var(--tinta);
+    padding: 0.7rem 0.9rem;
+    border-radius: var(--radius-soft);
+    font-size: 0.92rem;
+  }
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--border-halus);
+    padding-top: 1rem;
+  }
+</style>
+
+<script>
+  import { pb } from '../../lib/pocketbase';
+  import { compressImage } from '../../lib/imageCompressor';
+
+  function initTestimoniAdmin() {
+    const modal = document.getElementById('testiModal');
+    const openBtn = document.getElementById('openAddTestiBtn');
+    const closeBtn = document.getElementById('closeModalBtn');
+    const cancelBtn = document.getElementById('cancelModalBtn');
+    const form = document.getElementById('testiForm') as HTMLFormElement | null;
+    const modalTitle = document.getElementById('modalTitle');
+    const idInput = document.getElementById('testiId') as HTMLInputElement | null;
+    const avatarInput = document.getElementById('avatar') as HTMLInputElement | null;
+    const previewBox = document.getElementById('avatarPreviewBox');
+    const previewImg = document.getElementById('avatarPreviewImg') as HTMLImageElement | null;
+    const saveBtn = document.getElementById('saveTestiBtn') as HTMLButtonElement | null;
+
+    if (avatarInput && previewBox && previewImg) {
+      avatarInput.addEventListener('change', () => {
+        const file = avatarInput.files?.[0];
+        if (file) {
+          previewImg.src = URL.createObjectURL(file);
+          previewBox.style.display = 'block';
+        } else {
+          previewBox.style.display = 'none';
+        }
+      });
+    }
+
+    function openModal(isEdit = false, data: any = null) {
+      if (!modal) return;
+      modal.style.display = 'flex';
+      if (isEdit && data) {
+        if (modalTitle) modalTitle.textContent = 'Edit Testimoni';
+        if (idInput) idInput.value = data.id;
+        (document.getElementById('name') as HTMLInputElement).value = data.name || '';
+        (document.getElementById('role') as HTMLInputElement).value = data.role || '';
+        (document.getElementById('quote') as HTMLTextAreaElement).value = data.quote || '';
+        if (previewBox) previewBox.style.display = 'none';
+      } else {
+        if (modalTitle) modalTitle.textContent = 'Tambah Testimoni Baru';
+        form?.reset();
+        if (idInput) idInput.value = '';
+        if (previewBox) previewBox.style.display = 'none';
+      }
+    }
+
+    function closeModal() {
+      if (modal) modal.style.display = 'none';
+    }
+
+    openBtn?.addEventListener('click', (e) => {
+      e.preventDefault();
+      openModal(false);
+    });
+    closeBtn?.addEventListener('click', closeModal);
+    cancelBtn?.addEventListener('click', closeModal);
+    modal?.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form || !idInput || !avatarInput) return;
+
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Mengompres Foto & Menyimpan...';
+      }
+
+      const id = idInput.value;
+      const formData = new FormData(form);
+      const file = avatarInput.files?.[0];
+
+      if (file && file.size > 0) {
+        try {
+          const compressed = await compressImage(file, 400, 400, 0.85);
+          formData.set('avatar', compressed);
+        } catch {}
+      } else {
+        formData.delete('avatar');
+      }
+
+      if (!id) formData.delete('id');
+
+      try {
+        if (id && id.length > 5) {
+          await pb.collection('testimonials').update(id, formData);
+        } else {
+          await pb.collection('testimonials').create(formData);
+        }
+        (window as any).showToast('Testimoni berhasil disimpan!', 'success');
+        setTimeout(() => window.location.reload(), 800);
+      } catch (err: any) {
+        if (id && (err?.status === 404 || err?.message?.toLowerCase().includes('not found'))) {
+          try {
+            formData.delete('id');
+            await pb.collection('testimonials').create(formData);
+            (window as any).showToast('Testimoni berhasil disimpan!', 'success');
+            setTimeout(() => window.location.reload(), 800);
+            return;
+          } catch (err2: any) {
+            (window as any).showToast('Gagal menyimpan testimoni: ' + (err2?.message || err2), 'error');
+          }
+        } else {
+          (window as any).showToast('Gagal menyimpan testimoni: ' + (err?.message || err), 'error');
+        }
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Simpan Testimoni';
+        }
+      }
+    });
+
+    document.querySelectorAll('.edit-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const raw = btn.getAttribute('data-json');
+        if (raw) openModal(true, JSON.parse(raw));
+      });
+    });
+
+    document.querySelectorAll('.delete-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-id');
+        if (id && confirm('Apakah Anda yakin ingin menghapus testimoni ini?')) {
+          try {
+            await pb.collection('testimonials').delete(id);
+            (window as any).showToast('Testimoni berhasil dihapus!', 'success');
+            setTimeout(() => window.location.reload(), 800);
+          } catch (err: any) {
+            (window as any).showToast('Gagal menghapus testimoni: ' + (err?.message || err), 'error');
+          }
+        }
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initTestimoniAdmin);
+  } else {
+    initTestimoniAdmin();
+  }
+</script>

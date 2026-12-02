@@ -1,0 +1,137 @@
+---
+import { getFileUrl } from '../lib/pocketbase';
+
+const { post } = Astro.props;
+
+const coverUrl = post.cover ? getFileUrl('posts', post.id, post.cover) : null;
+const formattedDate = post.publish_date 
+  ? new Date(post.publish_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+  : 'Terbaru';
+---
+
+<article class="news-card">
+  {coverUrl && (
+    <div class="card-image-wrap">
+      <img src={coverUrl} alt={post.title} loading="lazy" class="card-img" />
+    </div>
+  )}
+
+  <div class="card-body">
+    <div class="card-meta">
+      <span class="card-category">{post.category || 'Berita'}</span>
+      <span class="card-date">{formattedDate}</span>
+    </div>
+
+    <h3 class="card-title">
+      <a href={`/berita/${post.slug}`}>{post.title}</a>
+    </h3>
+
+    <p class="card-excerpt">
+      {post.content ? post.content.replace(/<[^>]*>?/gm, '').substring(0, 140) + '...' : ''}
+    </p>
+
+    <a href={`/berita/${post.slug}`} class="card-link">
+      Baca Selengkapnya
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+        <polyline points="12 5 19 12 12 19"></polyline>
+      </svg>
+    </a>
+  </div>
+</article>
+
+<style>
+  .news-card {
+    background-color: var(--bg-utama);
+    color: var(--tinta);
+    border: 1px solid var(--border-halus);
+    border-radius: var(--radius-soft);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .news-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--hijau-utama);
+  }
+
+  .card-image-wrap {
+    width: 100%;
+    height: 180px;
+    overflow: hidden;
+    background-color: var(--bg-alternatif);
+  }
+
+  .card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .card-body {
+    padding: 1.4rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.6rem;
+  }
+
+  .card-category {
+    font-size: var(--text-caption);
+    font-weight: 700;
+    color: var(--hijau-tua);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .card-date {
+    font-size: 0.8rem;
+    color: var(--tinta-muted);
+  }
+
+  .card-title {
+    font-family: var(--font-display);
+    font-size: 1.18rem;
+    line-height: 1.35;
+    margin-bottom: 0.6rem;
+  }
+
+  .card-title a {
+    color: var(--ink-day);
+  }
+
+  .card-title a:hover {
+    color: var(--patina);
+  }
+
+  .card-excerpt {
+    font-size: 0.95rem;
+    color: var(--ink-day);
+    line-height: 1.5;
+    margin-bottom: 1.2rem;
+    flex-grow: 1;
+  }
+
+  .card-link {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--jade-active);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: auto;
+  }
+
+  .card-link:hover {
+    color: var(--patina);
+  }
+</style>

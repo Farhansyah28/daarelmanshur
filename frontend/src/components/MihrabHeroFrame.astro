@@ -1,0 +1,124 @@
+---
+interface Props {
+  headline?: string;
+  subheadline?: string;
+}
+
+const { 
+  headline = "Mendidik Generasi Rabbani, Berakhlaq Mulia & Berwawasan Global", 
+  subheadline = "Pondok Pesantren Modern Daar El-Manshur Depok menyelenggarakan sistem pendidikan TMI terpadu 24 jam dengan penekanan pada Al-Qur'an, Bahasa Arab & Inggris." 
+} = Astro.props;
+---
+
+<section class="hero-section">
+  <!-- Dynamic Arch Mihrab Container -->
+  <div class="mihrab-frame">
+    <!-- SVG Islamic Geometric Mihrab Arch Pattern Frame -->
+    <svg class="mihrab-arch-svg" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <!-- Subtle Pattern Overlay -->
+        <pattern id="girihGrid" width="60" height="60" patternUnits="userSpaceOnUse">
+          <path d="M 30 0 L 60 30 L 30 60 L 0 30 Z" fill="none" stroke="rgba(26, 163, 82, 0.04)" stroke-width="1"/>
+          <circle cx="30" cy="30" r="12" fill="none" stroke="rgba(214, 169, 0, 0.08)" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <!-- Background Fill with Pattern -->
+      <rect width="1200" height="600" fill="url(#girihGrid)" />
+      <!-- Arch Cutout Inner Line -->
+      <path d="M 0 600 L 0 220 Q 300 40 600 0 Q 900 40 1200 220 L 1200 600 Z" fill="none" stroke="rgba(14, 122, 60, 0.15)" stroke-width="2" />
+    </svg>
+
+    <div class="container hero-content">
+      <div class="hero-badge font-arabic">
+        دار المنشور الإسلامي الحديث
+      </div>
+
+      <h1 class="hero-headline">
+        {headline}
+      </h1>
+
+      <p class="hero-subheadline">
+        {subheadline}
+      </p>
+
+      <div class="hero-actions">
+        <a href="/psb" class="btn-cta">Daftar Santri Baru (PSB)</a>
+        <a href="/profil" class="btn-secondary">Mengenal Pesantren</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-section {
+    position: relative;
+    padding: 3rem 0 4rem;
+    overflow: hidden;
+    background-color: var(--bg-utama);
+  }
+
+  .mihrab-frame {
+    position: relative;
+    padding: 4rem 1.5rem;
+    border-radius: var(--radius-soft);
+    border: 1px solid var(--border-halus);
+    background: #FFFFFF;
+    box-shadow: 0 10px 30px rgba(18, 37, 26, 0.04);
+  }
+
+  .mihrab-arch-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 860px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    color: var(--hijau-tua);
+    font-size: 1.3rem;
+    margin-bottom: 1.2rem;
+    background: rgba(14, 122, 60, 0.08);
+    padding: 0.3rem 1.2rem;
+    border-radius: var(--radius-soft);
+    border: 1px solid rgba(14, 122, 60, 0.2);
+  }
+
+  .hero-headline {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 700;
+    color: var(--tinta);
+    line-height: 1.25;
+    margin-bottom: 1.2rem;
+  }
+
+  .hero-subheadline {
+    font-size: clamp(1rem, 1.8vw, 1.2rem);
+    color: var(--tinta);
+    line-height: 1.65;
+    margin-bottom: 2.2rem;
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+  }
+</style>

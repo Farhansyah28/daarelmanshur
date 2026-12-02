@@ -1,0 +1,224 @@
+---
+const { activePath = '/' } = Astro.props;
+
+const navItems = [
+  { href: '/', label: 'Beranda' },
+  { href: '/profil', label: 'Profil' },
+  { href: '/program', label: 'Program' },
+  { href: '/berita', label: 'Berita' },
+  { href: '/psb', label: 'PSB' },
+  { href: '/galeri', label: 'Galeri' },
+  { href: '/unduhan', label: 'Unduhan' },
+  { href: '/kontak', label: 'Kontak' }
+];
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="/" class="brand-logo">
+      <img src="/images/logo.png" alt="Daar El-Manshur Logo" class="brand-logo-img" />
+      <div class="brand-text">
+        <span class="brand-name">Daar El-Manshur</span>
+        <span class="brand-sub">Pondok Pesantren Modern Depok</span>
+      </div>
+    </a>
+
+    <!-- Mobile Hamburger Toggle -->
+    <button id="mobileMenuBtn" class="mobile-toggle" aria-label="Buka Menu" aria-expanded="false" aria-controls="siteNav">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+
+    <!-- Navigation Bar -->
+    <nav id="siteNav" class="nav-menu">
+      <ul class="nav-list">
+        {navItems.map(item => {
+          const isActive = activePath === item.href || (item.href !== '/' && activePath.startsWith(item.href));
+          return (
+            <li class="nav-item">
+              <a href={item.href} class={`nav-link ${isActive ? 'active' : ''}`}>
+                {item.label}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+      <a href="/psb" class="btn-cta nav-cta">Pendaftaran PSB</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-halus);
+    padding: 0.85rem 0;
+    box-shadow: 0 2px 10px rgba(18, 37, 26, 0.03);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--tinta);
+  }
+
+  .brand-logo-img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    border-radius: var(--radius-soft);
+    background: var(--putih);
+    padding: 2px;
+    border: 1px solid var(--border-halus);
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .brand-name {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--tinta);
+    line-height: 1.1;
+  }
+
+  .brand-sub {
+    font-size: 0.72rem;
+    color: var(--hijau-tua);
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  .nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .nav-list {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    list-style: none;
+  }
+
+  .nav-link {
+    color: var(--tinta);
+    font-size: 0.92rem;
+    font-weight: 500;
+    padding: 0.3rem 0;
+    position: relative;
+  }
+
+  .nav-link:hover {
+    color: var(--hijau-tua);
+  }
+
+  .nav-link.active {
+    color: var(--hijau-tua);
+    font-weight: 700;
+  }
+
+  .nav-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: var(--hijau-tua);
+  }
+
+  .nav-cta {
+    padding: 0.55rem 1.2rem;
+    font-size: 0.88rem;
+  }
+
+  .mobile-toggle {
+    display: none;
+    background: transparent;
+    border: 1px solid var(--hijau-utama);
+    color: var(--tinta);
+    border-radius: var(--radius-soft);
+    padding: 0.4rem;
+    cursor: pointer;
+  }
+
+  @media (max-width: 900px) {
+    .mobile-toggle {
+      display: flex;
+    }
+
+    .nav-menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      background-color: var(--bg-utama);
+      border-bottom: 1px solid var(--border-halus);
+      flex-direction: column;
+      padding: 1.5rem;
+      gap: 1.2rem;
+      display: none;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    .nav-menu.open {
+      display: flex;
+    }
+
+    .nav-list {
+      flex-direction: column;
+      width: 100%;
+      gap: 1rem;
+    }
+
+    .nav-link {
+      display: block;
+      width: 100%;
+      text-align: center;
+      font-size: 1.05rem;
+    }
+
+    .nav-cta {
+      width: 100%;
+      text-align: center;
+    }
+  }
+</style>
+
+<script>
+  const btn = document.getElementById('mobileMenuBtn');
+  const nav = document.getElementById('siteNav');
+  if (btn && nav) {
+    const setOpen = (open: boolean) => {
+      nav.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    };
+    btn.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && nav.classList.contains('open')) {
+        setOpen(false);
+        btn.focus();
+      }
+    });
+  }
+</script>

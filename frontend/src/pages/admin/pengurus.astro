@@ -1,0 +1,448 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getManagement, getFileUrl } from '../../lib/pocketbase';
+
+const management = await getManagement();
+---
+
+<AdminLayout title="Kelola Struktur Pengurus">
+  <div class="admin-page-header">
+    <div>
+      <h2 class="page-subtitle">Pimpinan, Ustadz & Asatidzah</h2>
+      <p class="page-desc">Kelola nama, foto profil, & jabatan struktur pengurus pesantren.</p>
+    </div>
+    
+    <div class="header-actions">
+      <button 
+        id="openAddPersonBtn" 
+        class="btn-cta"
+        onclick="const m = document.getElementById('personModal'); if(m) m.style.display='flex';"
+      >
+        + Tambah Pengurus Baru
+      </button>
+    </div>
+  </div>
+
+  <div class="admin-table-card">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Foto Profil</th>
+          <th>Nama Lengkap & Gelar</th>
+          <th>Jabatan / Amanah</th>
+          <th class="text-right">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {management.map(person => {
+          const photoUrl = person.photo ? getFileUrl('management', person.id, person.photo) : null;
+          return (
+            <tr>
+              <td class="td-photo">
+                {photoUrl ? (
+                  <img src={photoUrl} alt={person.name} class="table-avatar" />
+                ) : (
+                  <div class="avatar-placeholder font-display">{person.name.charAt(0)}</div>
+                )}
+              </td>
+              <td><strong class="person-name">{person.name}</strong></td>
+              <td><span class="badge-pos">{person.position}</span></td>
+              <td class="td-actions text-right">
+                <button class="btn-secondary btn-sm edit-btn" data-json={JSON.stringify(person)}>Edit</button>
+                <button class="btn-danger btn-sm delete-btn" data-id={person.id}>Hapus</button>
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Modal Form Pengurus -->
+  <div id="personModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle" class="modal-heading">Tambah Pengurus Baru</h3>
+        <button id="closeModalBtn" class="modal-close" onclick="const m = document.getElementById('personModal'); if(m) m.style.display='none';">&times;</button>
+      </div>
+
+      <form id="personForm" class="modal-form">
+        <input type="hidden" id="personId" name="id" />
+
+        <div class="form-group">
+          <label for="name">Nama Lengkap & Gelar *</label>
+          <input type="text" id="name" name="name" required placeholder="Contoh: KH. Ahmad Manshur, Lc., M.A." />
+        </div>
+
+        <div class="form-group">
+          <label for="position">Jabatan / Amanah di Pesantren *</label>
+          <input type="text" id="position" name="position" required placeholder="Contoh: Pimpinan Pondok Pesantren" />
+        </div>
+
+        <div class="form-group">
+          <label for="photo">Foto Profil Ustadz/Pengurus (Kompres WebP)</label>
+          <input type="file" id="photo" name="photo" accept="image/*" />
+          <div id="personPreviewBox" class="img-preview-box" style="display: none;">
+            <img id="personPreviewImg" src="" alt="Preview Foto" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelModalBtn" class="btn-secondary" onclick="const m = document.getElementById('personModal'); if(m) m.style.display='none';">Batal</button>
+          <button type="submit" id="savePersonBtn" class="btn-cta">Simpan Data Pengurus</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    import { pb } from '../../lib/pocketbase';
+    import { compressImage } from '../../lib/imageCompressor';
+
+    function initPersonAdmin() {
+      const modal = document.getElementById('personModal');
+      const openAddBtn = document.getElementById('openAddPersonBtn');
+      const closeBtn = document.getElementById('closeModalBtn');
+      const cancelBtn = document.getElementById('cancelModalBtn');
+      const form = document.getElementById('personForm') as HTMLFormElement;
+      const modalTitle = document.getElementById('modalTitle');
+      const personIdInput = document.getElementById('personId') as HTMLInputElement;
+      const photoInput = document.getElementById('photo') as HTMLInputElement;
+      const previewBox = document.getElementById('personPreviewBox');
+      const previewImg = document.getElementById('personPreviewImg') as HTMLImageElement;
+      const saveBtn = document.getElementById('savePersonBtn') as HTMLButtonElement;
+
+      if (photoInput && previewBox && previewImg) {
+        photoInput.addEventListener('change', () => {
+          const file = photoInput.files?.[0];
+          if (file) {
+            previewImg.src = URL.createObjectURL(file);
+            previewBox.style.display = 'block';
+          } else {
+            previewBox.style.display = 'none';
+          }
+        });
+      }
+
+      function openModal(isEdit = false, data: any = null) {
+        if (!modal) return;
+        modal.style.display = 'flex';
+        if (isEdit && data) {
+          if (modalTitle) modalTitle.textContent = 'Edit Data Pengurus';
+          if (personIdInput) personIdInput.value = data.id;
+          (document.getElementById('name') as HTMLInputElement).value = data.name || '';
+          (document.getElementById('position') as HTMLInputElement).value = data.position || '';
+          if (previewBox) previewBox.style.display = 'none';
+        } else {
+          if (modalTitle) modalTitle.textContent = 'Tambah Pengurus Baru';
+          if (form) form.reset();
+          if (personIdInput) personIdInput.value = '';
+          if (previewBox) previewBox.style.display = 'none';
+        }
+      }
+
+      function closeModal() {
+        if (modal) modal.style.display = 'none';
+      }
+
+      if (openAddBtn) {
+        openAddBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          openModal(false);
+        });
+      }
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+
+      if (modal) {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeModal();
+        });
+      }
+
+      if (form) {
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Mengompres Profil & Menyimpan...';
+          }
+
+          const id = personIdInput.value;
+          const formData = new FormData(form);
+
+          // Auto-Compress Profile Avatar to max 500px WebP
+          const photoFile = photoInput.files?.[0];
+          if (photoFile && photoFile.size > 0) {
+            const compressed = await compressImage(photoFile, 500, 500, 0.85);
+            formData.set('photo', compressed);
+          } else if (!id) {
+            formData.delete('photo');
+          }
+
+          try {
+            if (id) {
+              await pb.collection('management').update(id, formData);
+            } else {
+              await pb.collection('management').create(formData);
+            }
+            (window as any).showToast('Data pengurus berhasil disimpan!', 'success');
+            setTimeout(() => window.location.reload(), 800);
+          } catch (err: any) {
+            (window as any).showToast('Gagal menyimpan: ' + err.message, 'error');
+          } finally {
+            if (saveBtn) {
+              saveBtn.disabled = false;
+              saveBtn.textContent = 'Simpan Data Pengurus';
+            }
+          }
+        });
+      }
+
+      document.querySelectorAll('.edit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const json = btn.getAttribute('data-json');
+          if (json) openModal(true, JSON.parse(json));
+        });
+      });
+
+      document.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-id');
+          if (id && confirm('Yakin ingin menghapus data pengurus ini?')) {
+            try {
+              await pb.collection('management').delete(id);
+              (window as any).showToast('Data pengurus berhasil dihapus!', 'success');
+              setTimeout(() => window.location.reload(), 800);
+            } catch (err: any) {
+              (window as any).showToast('Gagal menghapus: ' + err.message, 'error');
+            }
+          }
+        });
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initPersonAdmin);
+    } else {
+      initPersonAdmin();
+    }
+  </script>
+</AdminLayout>
+
+<style>
+  .admin-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .page-subtitle {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    color: var(--tinta);
+  }
+
+  .page-desc {
+    font-size: 0.9rem;
+    color: var(--tinta);
+  }
+
+  .admin-table-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-halus);
+    border-radius: var(--radius-soft);
+    overflow-x: auto;
+    box-shadow: 0 4px 20px rgba(18, 37, 26, 0.04);
+  }
+
+  .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.9rem;
+  }
+
+  .admin-table th {
+    background: rgba(14, 122, 60, 0.08);
+    color: var(--hijau-tua);
+    font-weight: 700;
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-halus);
+  }
+
+  .admin-table td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--border-halus);
+    vertical-align: middle;
+    color: var(--tinta);
+  }
+
+  .td-photo {
+    width: 50px;
+  }
+
+  .table-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid var(--hijau-tua);
+  }
+
+  .avatar-placeholder {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: var(--hijau-tua);
+    color: var(--putih);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  .person-name {
+    color: var(--tinta);
+    font-size: 0.98rem;
+  }
+
+  .badge-pos {
+    background: rgba(14, 122, 60, 0.08);
+    color: var(--hijau-tua);
+    padding: 0.3rem 0.7rem;
+    border-radius: var(--radius-soft);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .td-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+  }
+
+  .text-right {
+    text-align: right;
+  }
+
+  .btn-sm {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  .btn-danger {
+    background: rgba(231, 76, 60, 0.1);
+    color: #E74C3C;
+    border: 1px solid #E74C3C;
+    border-radius: var(--radius-soft);
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .btn-danger:hover {
+    background: #E74C3C;
+    color: #FFFFFF;
+  }
+
+  .img-preview-box {
+    margin-top: 0.5rem;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1.5px solid var(--hijau-tua);
+  }
+
+  .img-preview-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(18, 37, 26, 0.5);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+
+  .modal-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-halus);
+    border-radius: var(--radius-soft);
+    width: 100%;
+    max-width: 520px;
+    padding: 2rem;
+    box-shadow: 0 10px 40px rgba(18, 37, 26, 0.15);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border-halus);
+    padding-bottom: 0.8rem;
+  }
+
+  .modal-heading {
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    color: var(--tinta);
+  }
+
+  .modal-close {
+    background: transparent;
+    border: none;
+    color: var(--tinta);
+    font-size: 1.8rem;
+    cursor: pointer;
+  }
+
+  .modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .form-group label {
+    font-size: 0.85rem;
+    color: var(--hijau-tua);
+    font-weight: 600;
+  }
+
+  .form-group input {
+    background: var(--bg-alternatif);
+    border: 1px solid var(--border-halus);
+    color: var(--tinta);
+    padding: 0.7rem 0.9rem;
+    border-radius: var(--radius-soft);
+    font-size: 0.92rem;
+  }
+
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--border-halus);
+    padding-top: 1rem;
+  }
+</style>

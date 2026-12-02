@@ -1,0 +1,262 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getAllPosts, getGallery, getDownloads, getSiteSettings } from '../../lib/pocketbase';
+
+const settings = await getSiteSettings();
+const posts = await getAllPosts();
+const gallery = await getGallery();
+const downloads = await getDownloads();
+---
+
+<AdminLayout title="Overview Dashboard">
+  <div class="dashboard-overview">
+    <!-- Welcome Header -->
+    <div class="welcome-box">
+      <div>
+        <span class="welcome-tag font-arabic">السلام عليكم ورحمة الله وبركاته</span>
+        <h2 class="welcome-title">Selamat Datang di Panel Pengelola</h2>
+        <p class="welcome-sub">Kelola informasi publik, berita kegiatan, brosur PSB, dan kontak WhatsApp Pesantren Daar El-Manshur Depok.</p>
+      </div>
+      <a href="/admin/berita" class="btn-cta">+ Tambah Berita Baru</a>
+    </div>
+
+    <!-- Quick Stat Cards -->
+    <div class="stat-cards-grid">
+      <div class="stat-card">
+        <div class="stat-info">
+          <span class="stat-label">Total Berita & Kegiatan</span>
+          <span class="stat-value">{posts.length}</span>
+        </div>
+        <a href="/admin/berita" class="stat-link">Kelola Berita &rarr;</a>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-info">
+          <span class="stat-label">Album Galeri Foto</span>
+          <span class="stat-value">{gallery.length}</span>
+        </div>
+        <a href="/admin/galeri" class="stat-link">Kelola Galeri &rarr;</a>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-info">
+          <span class="stat-label">Brosur & Dokumen PDF</span>
+          <span class="stat-value">{downloads.length}</span>
+        </div>
+        <a href="/admin/unduhan" class="stat-link">Kelola Brosur &rarr;</a>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-info">
+          <span class="stat-label">No. WA PSB Aktif</span>
+          <span class="stat-value text-wa">+{settings.phone_wa}</span>
+        </div>
+        <a href="/admin/pengaturan" class="stat-link">Edit No. WA &rarr;</a>
+      </div>
+    </div>
+
+    <!-- Quick Access Section -->
+    <div class="quick-grid">
+      <div class="quick-card">
+        <h3 class="card-title">Berita Terbaru yang Diterbitkan</h3>
+        <div class="mini-list">
+          {posts.slice(0, 4).map(post => (
+            <div class="mini-item">
+              <div>
+                <h4 class="item-title">{post.title}</h4>
+                <span class="item-meta">{post.category || 'Berita'} · {post.publish_date ? new Date(post.publish_date).toLocaleDateString('id-ID') : 'Terbaru'}</span>
+              </div>
+              <a href={`/admin/berita`} class="btn-secondary btn-sm">Kelola</a>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="quick-card">
+        <h3 class="card-title">Petunjuk Penggunaan Cepat</h3>
+        <ul class="help-list">
+          <li><strong>Tambah Berita:</strong> Masuk menu Berita & Kegiatan, lalu isi judul, foto sampul, dan teks berita.</li>
+          <li><strong>Brosur PSB:</strong> Masuk menu Brosur & PDF untuk mengganti file brosur pendaftaran baru.</li>
+          <li><strong>Ganti No. WA:</strong> Masuk menu Pengaturan Web untuk mengubah nomor WA Panitia PSB.</li>
+          <li><strong>Ubah Foto Pengurus:</strong> Masuk menu Struktur Pengurus untuk memperbarui foto & jabatan ustadz.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</AdminLayout>
+
+<style>
+  .dashboard-overview {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .welcome-box {
+    background: #FFFFFF;
+    border: 2px solid var(--hijau-tua);
+    border-radius: var(--radius-soft);
+    padding: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    box-shadow: 0 8px 25px rgba(14, 122, 60, 0.06);
+  }
+
+  .welcome-tag {
+    color: var(--hijau-tua);
+    font-size: 1.3rem;
+    display: block;
+    margin-bottom: 0.3rem;
+    font-weight: 600;
+  }
+
+  .welcome-title {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    color: var(--tinta);
+    margin-bottom: 0.4rem;
+  }
+
+  .welcome-sub {
+    font-size: 0.95rem;
+    color: var(--tinta);
+    max-width: 680px;
+    line-height: 1.6;
+  }
+
+  .stat-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .stat-cards-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .stat-cards-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .stat-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-halus);
+    border-radius: var(--radius-soft);
+    padding: 1.4rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 4px 15px rgba(18, 37, 26, 0.04);
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--hijau-tua);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+  }
+
+  .stat-value {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--tinta);
+  }
+
+  .text-wa {
+    font-size: 1.3rem;
+    color: var(--hijau-tua);
+  }
+
+  .stat-link {
+    font-size: 0.85rem;
+    color: var(--hijau-tua);
+    font-weight: 600;
+    margin-top: 1rem;
+    display: inline-block;
+  }
+
+  .quick-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 900px) {
+    .quick-grid {
+      grid-template-columns: 1.2fr 1fr;
+    }
+  }
+
+  .quick-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-halus);
+    border-radius: var(--radius-soft);
+    padding: 1.5rem;
+    box-shadow: 0 4px 15px rgba(18, 37, 26, 0.04);
+  }
+
+  .card-title {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: var(--hijau-tua);
+    margin-bottom: 1.2rem;
+    border-bottom: 1px solid var(--border-halus);
+    padding-bottom: 0.6rem;
+  }
+
+  .mini-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .mini-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--border-halus);
+  }
+
+  .item-title {
+    font-size: 0.95rem;
+    color: var(--tinta);
+    margin-bottom: 0.2rem;
+  }
+
+  .item-meta {
+    font-size: 0.78rem;
+    color: #5A6B63;
+  }
+
+  .btn-sm {
+    padding: 0.3rem 0.7rem;
+    font-size: 0.78rem;
+  }
+
+  .help-list {
+    padding-left: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    font-size: 0.92rem;
+    color: var(--tinta);
+    line-height: 1.5;
+  }
+
+  .help-list strong {
+    color: var(--hijau-tua);
+  }
+</style>

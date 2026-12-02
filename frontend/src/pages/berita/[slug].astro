@@ -1,0 +1,262 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import GirihDivider from '../../components/GirihDivider.astro';
+import { getPostBySlug, getFileUrl, getSiteSettings } from '../../lib/pocketbase';
+
+const { slug } = Astro.params;
+const post = await getPostBySlug(slug as string);
+const settings = await getSiteSettings();
+
+if (!post) {
+  return Astro.redirect('/berita');
+}
+
+const coverUrl = post.cover ? getFileUrl('posts', post.id, post.cover) : null;
+const formattedDate = post.publish_date 
+  ? new Date(post.publish_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+  : 'Terbaru';
+---
+
+<Layout 
+  title={`${post.title} | ${settings.site_name}`} 
+  description={post.content ? post.content.replace(/<[^>]*>?/gm, '').substring(0, 160) : post.title} 
+  image={coverUrl || '/images/logo.png'}
+  type="article"
+  settings={settings}
+>
+  <article class="single-post">
+    <header class="post-header">
+      <div class="container post-header-inner">
+        <a href="/berita" class="back-link">
+          &larr; Kembali ke Daftar Berita
+        </a>
+
+        <div class="post-meta">
+          <span class="post-cat">{post.category || 'Berita'}</span>
+          <span class="post-date">{formattedDate}</span>
+        </div>
+
+        <h1 class="post-title">{post.title}</h1>
+      </div>
+    </header>
+
+    <GirihDivider />
+
+    <div class="container post-container">
+      {coverUrl && (
+        <div class="post-cover-wrap">
+          <img src={coverUrl} alt={post.title} class="post-cover" />
+        </div>
+      )}
+
+      <!-- Solid Parchment Warm Paper Container -->
+      <div class="post-body-box">
+        <div class="post-content" set:html={post.content || '<p>Belum ada isi berita.</p>'} />
+      </div>
+
+      <div class="post-share">
+        <span class="share-label">Bagikan Berita Ini:</span>
+        <a href={`https://wa.me/?text=${encodeURIComponent(post.title)}`} target="_blank" rel="noopener noreferrer" class="btn-cta share-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12.012 2c-5.506 0-9.989 4.478-9.99 9.984 0 1.763.459 3.483 1.332 5.001l-1.417 5.176 5.297-1.389c1.464.798 3.116 1.217 4.776 1.218h.004c5.505 0 9.988-4.479 9.989-9.984 0-2.668-1.039-5.176-2.927-7.062-1.888-1.886-4.398-2.924-7.064-2.924z"/>
+          </svg>
+          Bagikan ke WhatsApp
+        </a>
+      </div>
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .single-post {
+    padding: 2.5rem 0 5rem;
+    background-color: var(--ink-night);
+    overflow-x: hidden;
+  }
+
+  .post-header-inner {
+    max-width: 840px;
+    width: 100%;
+  }
+
+  .back-link {
+    color: var(--brass);
+    font-size: 0.92rem;
+    font-weight: 600;
+    margin-bottom: 1.2rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: color 0.2s ease;
+  }
+
+  .back-link:hover {
+    color: var(--jade-active);
+  }
+
+  .post-meta {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 0.8rem;
+    flex-wrap: wrap;
+  }
+
+  .post-cat {
+    color: var(--jade-active);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.82rem;
+    letter-spacing: 0.05em;
+    background: rgba(63, 143, 115, 0.15);
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-soft);
+  }
+
+  .post-date {
+    color: rgba(242, 239, 230, 0.7);
+    font-size: 0.88rem;
+  }
+
+  .post-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    color: var(--parchment-text);
+    line-height: 1.25;
+    max-width: 860px;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  .post-container {
+    max-width: 840px;
+    width: 100%;
+  }
+
+  .post-cover-wrap {
+    width: 100%;
+    max-height: 440px;
+    overflow: hidden;
+    border-radius: var(--radius-soft);
+    margin-bottom: 2.5rem;
+    border: 1px solid var(--brass);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+  }
+
+  .post-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Solid Parchment Content Container Persis §4 desain.md */
+  .post-body-box {
+    background-color: var(--parchment);
+    color: var(--ink-day);
+    padding: 2.5rem;
+    border-radius: var(--radius-soft);
+    border: 1px solid rgba(47, 109, 91, 0.3);
+    line-height: 1.8;
+    font-size: 1.0625rem;
+    margin-bottom: 2.5rem;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  .post-content {
+    width: 100%;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  .post-content :global(p) {
+    margin-bottom: 1.4rem;
+    color: var(--ink-day);
+    overflow-wrap: break-word;
+  }
+
+  .post-content :global(h1),
+  .post-content :global(h2),
+  .post-content :global(h3),
+  .post-content :global(h4) {
+    font-family: var(--font-display);
+    color: var(--patina);
+    margin-top: 2rem;
+    margin-bottom: 0.9rem;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+  }
+
+  .post-content :global(ul), .post-content :global(ol) {
+    margin-bottom: 1.4rem;
+    padding-left: 1.5rem;
+  }
+
+  .post-content :global(li) {
+    margin-bottom: 0.5rem;
+  }
+
+  .post-content :global(blockquote) {
+    border-left: 4px solid var(--brass);
+    padding-left: 1.2rem;
+    font-style: italic;
+    color: var(--patina);
+    margin: 1.5rem 0;
+    background: rgba(47, 109, 91, 0.08);
+    padding: 1rem 1.2rem;
+    border-radius: 0 var(--radius-soft) var(--radius-soft) 0;
+  }
+
+  .post-content :global(img),
+  .post-content :global(iframe),
+  .post-content :global(video) {
+    max-width: 100% !important;
+    height: auto !important;
+    border-radius: var(--radius-soft);
+    margin: 1.5rem 0;
+    display: block;
+  }
+
+  .post-content :global(table) {
+    width: 100%;
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+  }
+
+  .post-content :global(th),
+  .post-content :global(td) {
+    padding: 0.75rem;
+    border: 1px solid rgba(47, 109, 91, 0.25);
+  }
+
+  .post-share {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    border-top: 1px solid rgba(201, 162, 75, 0.2);
+    padding-top: 1.8rem;
+    flex-wrap: wrap;
+  }
+
+  .share-label {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--parchment-text);
+  }
+
+  .share-btn {
+    padding: 0.55rem 1.2rem;
+    font-size: 0.88rem;
+  }
+
+  @media (max-width: 600px) {
+    .post-body-box {
+      padding: 1.25rem;
+    }
+  }
+</style>

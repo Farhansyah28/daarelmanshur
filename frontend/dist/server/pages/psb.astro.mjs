@@ -1,9 +1,9 @@
-import { c as createComponent, d as renderComponent, r as renderTemplate, m as maybeRenderHead, a as addAttribute } from '../chunks/astro/server_C-mi5PhS.mjs';
+import { c as createComponent, d as renderComponent, r as renderTemplate, m as maybeRenderHead, a as addAttribute } from '../chunks/astro/server_atuWNVUh.mjs';
 import 'kleur/colors';
-import { $ as $$Layout } from '../chunks/Layout_DnF-TSDR.mjs';
-import { $ as $$GirihDivider } from '../chunks/GirihDivider_Bb33gh4L.mjs';
-import { $ as $$JendelaJaliPanel } from '../chunks/JendelaJaliPanel_tRcL9ceG.mjs';
-import { c as getSiteSettings, d as getDownloads, a as getFileUrl } from '../chunks/pocketbase_BmP8ogDl.mjs';
+import { $ as $$Layout } from '../chunks/Layout_D-6v3VlR.mjs';
+import { $ as $$GirihDivider } from '../chunks/GirihDivider_ChyXTKMy.mjs';
+import { $ as $$JendelaJaliPanel } from '../chunks/JendelaJaliPanel_D5ZKoHPT.mjs';
+import { c as getSiteSettings, d as getDownloads, a as getFileUrl } from '../chunks/pocketbase_ogOAnjw6.mjs';
 /* empty css                               */
 export { renderers } from '../renderers.mjs';
 
@@ -16,7 +16,7 @@ const $$Psb = createComponent(async ($$result, $$props, $$slots) => {
     { step: "3", title: "Tes Seleksi & Wawancara Wali", desc: "Ujian baca Al-Qur'an, tes kemampuan akademik dasar, serta wawancara komitmen wali santri." },
     { step: "4", title: "Pengumuman Kelulusan & Daftar Ulang", desc: "Hasil seleksi diumumkan via WhatsApp resmi dan dilanjutkan dengan daftar ulang santri." }
   ];
-  return renderTemplate`${renderComponent($$result, "Layout", $$Layout, { "title": `Penerimaan Santri Baru (PSB) | ${settings.site_name}`, "settings": settings, "data-astro-cid-x7xbeiq5": true }, { "default": async ($$result2) => renderTemplate` ${maybeRenderHead()}<section class="page-header" data-astro-cid-x7xbeiq5> <div class="container" data-astro-cid-x7xbeiq5> <span class="header-tag font-arabic" data-astro-cid-x7xbeiq5>تسجيل الطلاب الجدد</span> <h1 class="page-title" data-astro-cid-x7xbeiq5>Penerimaan <em data-astro-cid-x7xbeiq5>Santri Baru</em> (PSB)</h1> <p class="page-desc" data-astro-cid-x7xbeiq5>${settings.psb_info || "Tahun Ajaran 2026/2027 \xB7 Kuota Terbatas untuk Jenjang TMI / SMP & SMA Terpadu."}</p> </div> </section> ${renderComponent($$result2, "GirihDivider", $$GirihDivider, { "data-astro-cid-x7xbeiq5": true })}  <section class="section-ppdb-steps" data-astro-cid-x7xbeiq5> <div class="container" data-astro-cid-x7xbeiq5> <div class="section-header text-center" data-astro-cid-x7xbeiq5> <span class="section-tag" data-astro-cid-x7xbeiq5>Tahapan Seleksi</span> <h2 class="section-title" data-astro-cid-x7xbeiq5>Alur <em data-astro-cid-x7xbeiq5>Pendaftaran</em> Santri</h2> </div> <div class="steps-grid" data-astro-cid-x7xbeiq5> ${steps.map((s) => renderTemplate`<div class="step-card" data-astro-cid-x7xbeiq5> <div class="step-num-badge font-display" data-astro-cid-x7xbeiq5>${s.step}</div> <h3 class="step-title" data-astro-cid-x7xbeiq5>${s.title}</h3> <p class="step-desc" data-astro-cid-x7xbeiq5>${s.desc}</p> </div>`)} </div> </div> </section> ${renderComponent($$result2, "GirihDivider", $$GirihDivider, { "data-astro-cid-x7xbeiq5": true })}  <section class="section-ppdb-brochure" data-astro-cid-x7xbeiq5> <div class="container" data-astro-cid-x7xbeiq5> <div class="asymmetric-grid" data-astro-cid-x7xbeiq5> <!-- 5 Cols: Signature Jendela Jali Panel --> ${renderComponent($$result2, "JendelaJaliPanel", $$JendelaJaliPanel, { "class": "brochure-panel", "data-astro-cid-x7xbeiq5": true }, { "default": async ($$result3) => renderTemplate` <span class="panel-eyebrow font-arabic" data-astro-cid-x7xbeiq5>كراسة</span> <h2 class="panel-heading font-display" data-astro-cid-x7xbeiq5>Brosur & Panduan Lengkap PDF</h2> <p class="panel-text" data-astro-cid-x7xbeiq5>
+  return renderTemplate`${renderComponent($$result, "Layout", $$Layout, { "title": `Penerimaan Santri Baru (PSB) | ${settings.site_name}`, "settings": settings, "data-astro-cid-x7xbeiq5": true }, { "default": async ($$result2) => renderTemplate` ${maybeRenderHead()}<section class="page-header" data-astro-cid-x7xbeiq5> <div class="container" data-astro-cid-x7xbeiq5> <span class="header-tag font-arabic" data-astro-cid-x7xbeiq5>تسجيل الطلاب الجدد</span> <h1 class="page-title" data-astro-cid-x7xbeiq5>Penerimaan <em data-astro-cid-x7xbeiq5>Santri Baru</em> (PSB)</h1> <p class="page-desc" data-astro-cid-x7xbeiq5>Tahun Ajaran 2026/2027 · Kuota Terbatas untuk Jenjang TMI / SMP & SMA Terpadu.</p> </div> </section> ${renderComponent($$result2, "GirihDivider", $$GirihDivider, { "data-astro-cid-x7xbeiq5": true })}  <section class="section-ppdb-steps" data-astro-cid-x7xbeiq5> <div class="container" data-astro-cid-x7xbeiq5> <div class="section-header text-center" data-astro-cid-x7xbeiq5> <span class="section-tag" data-astro-cid-x7xbeiq5>Tahapan Seleksi</span> <h2 class="section-title" data-astro-cid-x7xbeiq5>Alur <em data-astro-cid-x7xbeiq5>Pendaftaran</em> Santri</h2> </div> <div class="steps-grid" data-astro-cid-x7xbeiq5> ${steps.map((s) => renderTemplate`<div class="step-card" data-astro-cid-x7xbeiq5> <div class="step-num-badge font-display" data-astro-cid-x7xbeiq5>${s.step}</div> <h3 class="step-title" data-astro-cid-x7xbeiq5>${s.title}</h3> <p class="step-desc" data-astro-cid-x7xbeiq5>${s.desc}</p> </div>`)} </div> </div> </section> ${renderComponent($$result2, "GirihDivider", $$GirihDivider, { "data-astro-cid-x7xbeiq5": true })}  <section class="section-ppdb-brochure" data-astro-cid-x7xbeiq5> <div class="container" data-astro-cid-x7xbeiq5> <div class="asymmetric-grid" data-astro-cid-x7xbeiq5> <!-- 5 Cols: Signature Jendela Jali Panel --> ${renderComponent($$result2, "JendelaJaliPanel", $$JendelaJaliPanel, { "class": "brochure-panel", "data-astro-cid-x7xbeiq5": true }, { "default": async ($$result3) => renderTemplate` <span class="panel-eyebrow font-arabic" data-astro-cid-x7xbeiq5>كراسة</span> <h2 class="panel-heading font-display" data-astro-cid-x7xbeiq5>Brosur & Panduan Lengkap PDF</h2> <p class="panel-text" data-astro-cid-x7xbeiq5>
 Unduh file PDF resmi berisi rincian biaya pendidikan, jadwal kegiatan harian santri, persyaratan pendaftaran, dan fasilitas pesantren.
 </p> <a${addAttribute(`https://wa.me/${settings.phone_wa}?text=${settings.wa_template}`, "href")} target="_blank" rel="noopener noreferrer" class="btn-cta" data-astro-cid-x7xbeiq5>
 Tanya Panitia via WhatsApp
@@ -26,9 +26,9 @@ Tanya Panitia via WhatsApp
 Unduh PDF
 </a> </div>`;
   })} </div> </div> </div> </section> ` })} `;
-}, "/app/src/pages/psb.astro", void 0);
+}, "C:/Users/IT-Support/Documents/Project/daarelmanshur.ponpes.id/frontend/src/pages/psb.astro", void 0);
 
-const $$file = "/app/src/pages/psb.astro";
+const $$file = "C:/Users/IT-Support/Documents/Project/daarelmanshur.ponpes.id/frontend/src/pages/psb.astro";
 const $$url = "/psb";
 
 const _page = /*#__PURE__*/Object.freeze(/*#__PURE__*/Object.defineProperty({

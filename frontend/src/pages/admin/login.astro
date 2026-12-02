@@ -1,0 +1,232 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getSiteSettings } from '../../lib/pocketbase';
+
+const settings = await getSiteSettings();
+---
+
+<Layout title={`Login Admin | ${settings.site_name}`} settings={settings}>
+  <div class="admin-login-wrapper">
+    <div class="login-card">
+      <div class="card-header text-center">
+        <img src="/images/logo.png" alt="Daar El-Manshur Logo" class="login-logo-img" />
+        <h1 class="login-title">Masuk Panel Pengelola</h1>
+        <p class="login-desc">Pondok Pesantren Modern Daar El-Manshur Depok</p>
+      </div>
+
+      <form id="loginForm" class="login-form">
+        <div class="form-group">
+          <label for="identity">Email atau Username Admin</label>
+          <input 
+            type="text" 
+            id="identity" 
+            name="identity" 
+            required 
+            placeholder="admin@daarelmanshur.ponpes.id"
+            autocomplete="username"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Kata Sandi (Password)</label>
+          <input 
+            type="password" 
+            id="password" 
+            name="password" 
+            required 
+            placeholder="••••••••"
+            autocomplete="current-password"
+          />
+        </div>
+
+        <div id="errorAlert" class="error-alert" style="display: none;"></div>
+
+        <button type="submit" id="submitBtn" class="btn-cta btn-login">
+          Masuk ke Dashboard
+        </button>
+      </form>
+
+      <div class="card-footer">
+        <a href="/" class="back-link">&larr; Kembali ke Website Utama</a>
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  import { pb } from '../../lib/pocketbase';
+
+  const form = document.getElementById('loginForm') as HTMLFormElement;
+  const errorAlert = document.getElementById('errorAlert');
+  const submitBtn = document.getElementById('submitBtn') as HTMLButtonElement;
+
+  if (pb.authStore.isValid) {
+    window.location.href = '/admin';
+  }
+
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (errorAlert) errorAlert.style.display = 'none';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Memverifikasi...';
+      }
+
+      const identity = (document.getElementById('identity') as HTMLInputElement).value;
+      const password = (document.getElementById('password') as HTMLInputElement).value;
+
+      try {
+        let authData = null;
+        try {
+          authData = await pb.collection('_superusers').authWithPassword(identity, password);
+        } catch (err1) {
+          try {
+            authData = await pb.admins.authWithPassword(identity, password);
+          } catch (err2) {
+            authData = await pb.collection('users').authWithPassword(identity, password);
+          }
+        }
+
+        if (authData && pb.authStore.isValid) {
+          document.cookie = pb.authStore.exportToCookie({ httpOnly: false, path: '/' });
+          localStorage.setItem('pocketbase_auth', JSON.stringify({
+            token: pb.authStore.token,
+            model: pb.authStore.model
+          }));
+          window.location.href = '/admin';
+        } else {
+          throw new Error('Autentikasi gagal. Periksa kembali email & kata sandi Anda.');
+        }
+      } catch (err: any) {
+        if (errorAlert) {
+          errorAlert.textContent = err?.message || 'Login gagal. Periksa email & password Anda.';
+          errorAlert.style.display = 'block';
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Masuk ke Dashboard';
+        }
+      }
+    });
+  }
+</script>
+
+<style>
+  .admin-login-wrapper {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1.25rem;
+    background-color: var(--bg-alternatif);
+  }
+
+  .login-card {
+    background-color: #FFFFFF;
+    border: 2px solid var(--hijau-tua);
+    border-radius: var(--radius-soft);
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 10px 40px rgba(14, 122, 60, 0.08);
+  }
+
+  .login-logo-img {
+    width: 68px;
+    height: 68px;
+    object-fit: contain;
+    background: #FFFFFF;
+    padding: 4px;
+    border-radius: var(--radius-soft);
+    border: 1px solid var(--border-halus);
+    margin: 0 auto 1rem;
+    display: block;
+  }
+
+  .text-center {
+    text-align: center;
+  }
+
+  .login-title {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    color: var(--tinta);
+    margin-bottom: 0.3rem;
+  }
+
+  .login-desc {
+    font-size: 0.88rem;
+    color: var(--hijau-tua);
+    font-weight: 600;
+    margin-bottom: 2rem;
+  }
+
+  .login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .form-group label {
+    font-size: 0.85rem;
+    color: var(--hijau-tua);
+    font-weight: 600;
+  }
+
+  .form-group input {
+    background: var(--bg-alternatif);
+    border: 1px solid var(--border-halus);
+    color: var(--tinta);
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-soft);
+    font-size: 0.95rem;
+  }
+
+  .form-group input:focus {
+    outline: none;
+    border-color: var(--hijau-utama);
+    background: #FFFFFF;
+  }
+
+  .error-alert {
+    background-color: #FDEDEC;
+    border: 1px solid #E74C3C;
+    color: #C0392B;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-soft);
+    font-size: 0.88rem;
+    text-align: center;
+    font-weight: 500;
+  }
+
+  .btn-login {
+    width: 100%;
+    margin-top: 0.5rem;
+    padding: 0.9rem;
+  }
+
+  .card-footer {
+    margin-top: 2rem;
+    text-align: center;
+    border-top: 1px solid var(--border-halus);
+    padding-top: 1.2rem;
+  }
+
+  .back-link {
+    font-size: 0.85rem;
+    color: var(--tinta);
+    font-weight: 500;
+  }
+
+  .back-link:hover {
+    color: var(--hijau-tua);
+  }
+</style>

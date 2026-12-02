@@ -1,0 +1,150 @@
+---
+import Layout from '../layouts/Layout.astro';
+import GirihDivider from '../components/GirihDivider.astro';
+import { getDownloads, getSiteSettings, getFileUrl } from '../lib/pocketbase';
+
+const settings = await getSiteSettings();
+const downloads = await getDownloads();
+---
+
+<Layout title={`Unduhan & Brosur | ${settings.site_name}`} settings={settings}>
+  <section class="page-header">
+    <div class="container">
+      <span class="header-tag">Dokumen Resmi</span>
+      <h1 class="page-title">Brosur & <em>Dokumen</em> Unduhan</h1>
+      <p class="page-desc">Unduh berkas brosur PSB, rincian biaya, jadwal kegiatan, dan dokumen penting pesantren dalam format PDF.</p>
+    </div>
+  </section>
+
+  <GirihDivider />
+
+  <section class="section-downloads">
+    <div class="container">
+      <div class="downloads-grid">
+        {downloads.map(doc => {
+          const fileUrl = doc.file ? getFileUrl('downloads', doc.id, doc.file) : '#';
+          return (
+            <div class="download-card">
+              <div class="doc-icon font-arabic">
+                ملف
+              </div>
+              <div class="doc-info">
+                <h3 class="doc-title">{doc.title}</h3>
+                <p class="doc-desc">{doc.description || 'Dokumen resmi Pesantren Daar El-Manshur'}</p>
+                <a href={fileUrl} target="_blank" class="btn-cta btn-download" download>
+                  Unduh Dokumen PDF
+                </a>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-header {
+    padding: 3rem 0 1rem;
+    text-align: center;
+    background-color: var(--bg-utama);
+  }
+
+  .header-tag {
+    font-size: 0.85rem;
+    color: var(--hijau-tua);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    background: rgba(14, 122, 60, 0.08);
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-soft);
+  }
+
+  .page-title {
+    font-size: var(--text-display);
+    color: var(--tinta);
+    margin-top: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .page-desc {
+    max-width: 680px;
+    margin: 0 auto;
+    color: var(--tinta);
+    font-size: 1.1rem;
+    line-height: 1.6;
+  }
+
+  .section-downloads {
+    background-color: var(--bg-alternatif);
+    padding: 3.5rem 0;
+  }
+
+  .downloads-grid {
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+    gap: 1.8rem;
+  }
+
+  @media (min-width: 768px) {
+    .downloads-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .download-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-halus);
+    border-radius: var(--radius-soft);
+    padding: 2rem;
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-start;
+    box-shadow: 0 4px 15px rgba(18, 37, 26, 0.04);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  .download-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--hijau-utama);
+  }
+
+  .doc-icon {
+    width: 60px;
+    height: 60px;
+    background: var(--hijau-tua);
+    color: var(--putih);
+    border-radius: var(--radius-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+    border: 1px solid var(--kuning-utama);
+  }
+
+  .doc-info {
+    flex-grow: 1;
+  }
+
+  .doc-title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    color: var(--tinta);
+    margin-bottom: 0.4rem;
+  }
+
+  .doc-desc {
+    font-size: 0.92rem;
+    color: #5A6B63;
+    line-height: 1.5;
+    margin-bottom: 1.2rem;
+  }
+
+  .btn-download {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    font-size: 0.88rem;
+  }
+</style>

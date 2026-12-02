@@ -1,8 +1,8 @@
-import { c as createComponent, d as renderComponent, r as renderTemplate, b as createAstro, m as maybeRenderHead, a as addAttribute, u as unescapeHTML } from '../../chunks/astro/server_C-mi5PhS.mjs';
+import { c as createComponent, d as renderComponent, r as renderTemplate, b as createAstro, m as maybeRenderHead, a as addAttribute, u as unescapeHTML } from '../../chunks/astro/server_atuWNVUh.mjs';
 import 'kleur/colors';
-import { $ as $$Layout } from '../../chunks/Layout_DnF-TSDR.mjs';
-import { $ as $$GirihDivider } from '../../chunks/GirihDivider_Bb33gh4L.mjs';
-import { i as getPostBySlug, c as getSiteSettings, a as getFileUrl } from '../../chunks/pocketbase_BmP8ogDl.mjs';
+import { $ as $$Layout } from '../../chunks/Layout_D-6v3VlR.mjs';
+import { $ as $$GirihDivider } from '../../chunks/GirihDivider_ChyXTKMy.mjs';
+import { i as getPostBySlug, c as getSiteSettings, a as getFileUrl } from '../../chunks/pocketbase_ogOAnjw6.mjs';
 /* empty css                                     */
 export { renderers } from '../../renderers.mjs';
 
@@ -23,9 +23,9 @@ const $$slug = createComponent(async ($$result, $$props, $$slots) => {
 </a> <div class="post-meta" data-astro-cid-kk6auh45> <span class="post-cat" data-astro-cid-kk6auh45>${post.category || "Berita"}</span> <span class="post-date" data-astro-cid-kk6auh45>${formattedDate}</span> </div> <h1 class="post-title" data-astro-cid-kk6auh45>${post.title}</h1> </div> </header> ${renderComponent($$result2, "GirihDivider", $$GirihDivider, { "data-astro-cid-kk6auh45": true })} <div class="container post-container" data-astro-cid-kk6auh45> ${coverUrl && renderTemplate`<div class="post-cover-wrap" data-astro-cid-kk6auh45> <img${addAttribute(coverUrl, "src")}${addAttribute(post.title, "alt")} class="post-cover" data-astro-cid-kk6auh45> </div>`} <!-- Solid Parchment Warm Paper Container --> <div class="post-body-box" data-astro-cid-kk6auh45> <div class="post-content" data-astro-cid-kk6auh45>${unescapeHTML(post.content || "<p>Belum ada isi berita.</p>")}</div> </div> <div class="post-share" data-astro-cid-kk6auh45> <span class="share-label" data-astro-cid-kk6auh45>Bagikan Berita Ini:</span> <a${addAttribute(`https://wa.me/?text=${encodeURIComponent(post.title)}`, "href")} target="_blank" rel="noopener noreferrer" class="btn-cta share-btn" data-astro-cid-kk6auh45> <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" data-astro-cid-kk6auh45> <path d="M12.012 2c-5.506 0-9.989 4.478-9.99 9.984 0 1.763.459 3.483 1.332 5.001l-1.417 5.176 5.297-1.389c1.464.798 3.116 1.217 4.776 1.218h.004c5.505 0 9.988-4.479 9.989-9.984 0-2.668-1.039-5.176-2.927-7.062-1.888-1.886-4.398-2.924-7.064-2.924z" data-astro-cid-kk6auh45></path> </svg>
 Bagikan ke WhatsApp
 </a> </div> </div> </article> ` })} `;
-}, "/app/src/pages/berita/[slug].astro", void 0);
+}, "C:/Users/IT-Support/Documents/Project/daarelmanshur.ponpes.id/frontend/src/pages/berita/[slug].astro", void 0);
 
-const $$file = "/app/src/pages/berita/[slug].astro";
+const $$file = "C:/Users/IT-Support/Documents/Project/daarelmanshur.ponpes.id/frontend/src/pages/berita/[slug].astro";
 const $$url = "/berita/[slug]";
 
 const _page = /*#__PURE__*/Object.freeze(/*#__PURE__*/Object.defineProperty({

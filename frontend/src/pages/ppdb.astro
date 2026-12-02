@@ -1,0 +1,281 @@
+---
+import Layout from '../layouts/Layout.astro';
+import GirihDivider from '../components/GirihDivider.astro';
+import JendelaJaliPanel from '../components/JendelaJaliPanel.astro';
+import { getSiteSettings, getDownloads, getFileUrl } from '../lib/pocketbase';
+
+const settings = await getSiteSettings();
+const downloads = await getDownloads();
+
+const steps = [
+  { step: '1', title: 'Pendaftaran Online / Konsultasi WA', desc: 'Menghubungi panitia PSB melalui WhatsApp atau mengisi formulir pendaftaran awal.' },
+  { step: '2', title: 'Verifikasi Berkas & Administrasi', desc: 'Menyerahkan fotokopi KK, Akta Kelahiran, Rapor sekolah asal, dan pas foto santri.' },
+  { step: '3', title: 'Tes Seleksi & Wawancara Wali', desc: 'Ujian baca Al-Qur\'an, tes kemampuan akademik dasar, serta wawancara komitmen wali santri.' },
+  { step: '4', title: 'Pengumuman Kelulusan & Daftar Ulang', desc: 'Hasil seleksi diumumkan via WhatsApp resmi dan dilanjutkan dengan daftar ulang santri.' }
+];
+---
+
+<Layout title={`Penerimaan Santri Baru (PSB) | ${settings.site_name}`} settings={settings}>
+  <section class="page-header">
+    <div class="container">
+      <span class="header-tag font-arabic">تسجيل الطلاب الجدد</span>
+      <h1 class="page-title">Penerimaan <em>Santri Baru</em> (PSB)</h1>
+      <p class="page-desc">Tahun Ajaran 2026/2027 · Kuota Terbatas untuk Jenjang TMI / SMP & SMA Terpadu.</p>
+    </div>
+  </section>
+
+  <GirihDivider />
+
+  <!-- Section Alur Pendaftaran (4-Step Sequential Grid with Light Mode Cards) -->
+  <section class="section-ppdb-steps">
+    <div class="container">
+      <div class="section-header text-center">
+        <span class="section-tag">Tahapan Seleksi</span>
+        <h2 class="section-title">Alur <em>Pendaftaran</em> Santri</h2>
+      </div>
+
+      <div class="steps-grid">
+        {steps.map(s => (
+          <div class="step-card">
+            <div class="step-num-badge font-display">{s.step}</div>
+            <h3 class="step-title">{s.title}</h3>
+            <p class="step-desc">{s.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <GirihDivider />
+
+  <!-- Section Unduh Brosur PDF (Signature Jendela Jali Glass Panel, Persis §1 desain.md) -->
+  <section class="section-ppdb-brochure">
+    <div class="container">
+      <div class="asymmetric-grid">
+        <!-- 5 Cols: Signature Jendela Jali Panel -->
+        <JendelaJaliPanel class="brochure-panel">
+          <span class="panel-eyebrow font-arabic">كراسة</span>
+          <h2 class="panel-heading font-display">Brosur & Panduan Lengkap PDF</h2>
+          <p class="panel-text">
+            Unduh file PDF resmi berisi rincian biaya pendidikan, jadwal kegiatan harian santri, persyaratan pendaftaran, dan fasilitas pesantren.
+          </p>
+          <a href={`https://wa.me/${settings.phone_wa}?text=${settings.wa_template}`} target="_blank" rel="noopener noreferrer" class="btn-cta">
+            Tanya Panitia via WhatsApp
+          </a>
+        </JendelaJaliPanel>
+
+        <!-- 7 Cols: List Download Files -->
+        <div class="downloads-list font-body">
+          {downloads.map(doc => {
+            const fileUrl = doc.file ? getFileUrl('downloads', doc.id, doc.file) : '#';
+            return (
+              <div class="download-item-card">
+                <div>
+                  <h3 class="doc-item-title">{doc.title}</h3>
+                  <p class="doc-item-desc">{doc.description || 'Berkas panduan pendaftaran santri baru.'}</p>
+                </div>
+                <a href={fileUrl} target="_blank" class="btn-secondary btn-sm" download>
+                  Unduh PDF
+                </a>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-header {
+    padding: 3rem 0 1rem;
+    text-align: center;
+    background-color: var(--bg-utama);
+  }
+
+  .header-tag {
+    font-size: 0.85rem;
+    color: var(--hijau-tua);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    background: rgba(14, 122, 60, 0.08);
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-soft);
+  }
+
+  .page-title {
+    font-size: var(--text-display);
+    color: var(--tinta);
+    margin-top: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .page-desc {
+    max-width: 680px;
+    margin: 0 auto;
+    color: var(--tinta);
+    font-size: 1.1rem;
+    line-height: 1.6;
+  }
+
+  .section-ppdb-steps {
+    background-color: var(--bg-alternatif);
+    padding: 3.5rem 0;
+  }
+
+  .text-center {
+    text-align: center;
+  }
+
+  .section-header {
+    margin-bottom: 3rem;
+  }
+
+  .section-tag {
+    font-size: 0.8rem;
+    color: var(--hijau-tua);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    background: rgba(14, 122, 60, 0.08);
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-soft);
+  }
+
+  .section-title {
+    font-size: var(--text-heading);
+    color: var(--tinta);
+    margin-top: 0.5rem;
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .steps-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .steps-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .step-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-halus);
+    border-radius: var(--radius-soft);
+    padding: 2rem 1.5rem;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 4px 15px rgba(18, 37, 26, 0.04);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  .step-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--hijau-utama);
+  }
+
+  .step-num-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--hijau-tua);
+    color: var(--putih);
+    font-size: 1.5rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.2rem;
+    border: 2px solid var(--kuning-utama);
+  }
+
+  .step-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    color: var(--tinta);
+    margin-bottom: 0.6rem;
+    line-height: 1.3;
+  }
+
+  .step-desc {
+    font-size: 0.92rem;
+    color: #5A6B63;
+    line-height: 1.55;
+  }
+
+  .section-ppdb-brochure {
+    background-color: var(--bg-utama);
+    padding: 3.5rem 0;
+  }
+
+  .brochure-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .panel-eyebrow {
+    color: var(--hijau-tua);
+    font-size: 1.3rem;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+  }
+
+  .panel-heading {
+    font-size: 1.7rem;
+    color: var(--tinta);
+    margin-bottom: 1rem;
+  }
+
+  .panel-text {
+    color: var(--tinta);
+    line-height: 1.6;
+    margin-bottom: 1.8rem;
+    font-size: 1.02rem;
+  }
+
+  .downloads-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+
+  .download-item-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border-halus);
+    border-radius: var(--radius-soft);
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    box-shadow: 0 4px 15px rgba(18, 37, 26, 0.04);
+  }
+
+  .doc-item-title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--tinta);
+    margin-bottom: 0.3rem;
+  }
+
+  .doc-item-desc {
+    font-size: 0.88rem;
+    color: #5A6B63;
+  }
+
+  .btn-sm {
+    padding: 0.4rem 0.85rem;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+</style>
